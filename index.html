@@ -124,7 +124,7 @@ import { clone as klonSkelett } from 'three/addons/utils/SkeletonUtils.js';
    1 · TABELLEN – alle Spielwerte an einer Stelle
    Längen in Metern, Zeiten in Sekunden, Winkel in Grad, Leben in Punkten.
    ========================================================================== */
-const VERSION = '2.8';             // Online müssen alle dieselbe Fassung haben
+const VERSION = '2.9';             // Online müssen alle dieselbe Fassung haben
 const TAKT = 1 / 60;               // fester Logiktakt
 const MAX_NACHHOLEN = 5;           // höchstens so viele Logikschritte pro Bild
 const MAX_TEILNEHMER = 4;
@@ -259,19 +259,19 @@ const FARBEN = {
 const TEAMNAMEN = ['Team Anker', 'Team Boje'];
 const ZEICHEN = ['●', '▲', '■', '◆'];          // zusätzlich zur Farbe, auch ohne Farbsehen lesbar
 
-/* Grafikstufen. Automatisch geht die Leiter von oben nach unten durch. */
+/* Grafikstufen. Automatisch sucht die höchste Stufe, die 60 Bilder pro Sekunde hält. last: geschätzter Aufwand gegenüber Stufe 1 bei gleicher Fenstergröße */
 const LEITER = [
-  { aufl: 1.0,  ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, proben: 4, spiegel: 2, fein: 1 },
-  { aufl: 1.0,  ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 1, fein: 1 },
-  { aufl: 0.85, ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 1, fein: 1 },
-  { aufl: 0.72, ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 0, fein: 0 },
-  { aufl: 0.72, ao: 0, leuchten: 1, schatten: 2, partikel: 1.0 },
-  { aufl: 0.72, ao: 0, leuchten: 0, schatten: 2, partikel: 1.0 },
-  { aufl: 0.72, ao: 0, leuchten: 0, schatten: 1, partikel: 1.0 },
-  { aufl: 0.66, ao: 0, leuchten: 0, schatten: 1, partikel: 0.45 },
-  { aufl: 0.5,  ao: 0, leuchten: 0, schatten: 1, partikel: 0.35 },
+  { aufl: 1.0,  ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, proben: 2, spiegel: 2, fein: 1, last: 1.5 },
+  { aufl: 1.0,  ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 2, fein: 1, last: 1.0 },
+  { aufl: 0.85, ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 1, fein: 1, last: 0.76 },
+  { aufl: 0.75, ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 1, fein: 1, last: 0.62 },
+  { aufl: 0.72, ao: 1, leuchten: 1, schatten: 2, partikel: 1.0, spiegel: 0, fein: 0, last: 0.52 },
+  { aufl: 0.72, ao: 0, leuchten: 1, schatten: 2, partikel: 1.0, last: 0.45 },
+  { aufl: 0.72, ao: 0, leuchten: 0, schatten: 1, partikel: 1.0, last: 0.40 },
+  { aufl: 0.66, ao: 0, leuchten: 0, schatten: 1, partikel: 0.45, last: 0.36 },
+  { aufl: 0.5,  ao: 0, leuchten: 0, schatten: 1, partikel: 0.35, last: 0.25 },
 ];
-const STUFEN = { niedrig: { name: 'Niedrig', leiter: 7 }, mittel: { name: 'Mittel', leiter: 2, ao: 0 }, hoch: { name: 'Hoch', leiter: 0 }, auto: { name: 'Automatisch', leiter: 0 } };
+const STUFEN = { niedrig: { name: 'Niedrig', leiter: 7 }, mittel: { name: 'Mittel', leiter: 2, ao: 0 }, hoch: { name: 'Hoch', leiter: 0 }, auto: { name: 'Automatisch', leiter: 2 } };
 
 const KARTEN_INFO = {
   gezeiten: { name: 'Gezeitenwerk', text: 'Turbinenhalle über der Schleuse. Kaltes Morgenlicht, nasser Boden, Gischt am Osttor.' },
@@ -1802,7 +1802,7 @@ async function erzeugeTexturen(renderer, N, melde) {
   arbeiter.forEach(w => w.terminate()); adressen.forEach(u => URL.revokeObjectURL(u));
   for (let s = 0; s < SCHICHTEN; s++) if (!MITTELFARBE[s]) { nimm(s, mischeSchichten(N, [s])); await melde?.(fertig / SCHICHTEN); }
   const mach = d => { const t = new THREE.DataArrayTexture(d, N, N, SCHICHTEN); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.needsUpdate = true; return t; };
-  return { farbe: mach(farbe), relief: mach(relief), N, rohFarbe: farbe };
+  const R = mach(relief); R.anisotropy = Math.min(4, R.anisotropy); return { farbe: mach(farbe), relief: R, N, rohFarbe: farbe };
 }
 
 /* Schilder einer Karte in die Schicht 16 malen: 2 Spalten × 8 Zeilen */
@@ -1934,9 +1934,9 @@ vec3 himmel(vec3 d,float sonne){
 const GLSL_SPIEGEL = /* glsl */`
 uniform sampler2D tVor; uniform mat4 uVorM; uniform vec4 uVorT; uniform float uSpiegel;
 vec4 spiegel(vec3 p,vec3 R,float unscharf,float weit){
-  float N=uSpiegel>1.5?30.:16.; float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float t0=0.; vec2 u=vec2(0.); bool da=false; float t=0.; vec3 q=vec3(0.);
-  for(int i=0;i<30;i++){ if(float(i)>=N) break; float f=(float(i)+.9+w*.12)/N; t=.03+f*f*weit; vec4 c=uVorM*vec4(p+R*t,1.); if(c.w<.12) return vec4(0.); vec2 v=c.xy/c.w*.5+.5; if(v.x<=.002||v.y<=.002||v.x>=.998||v.y>=.998) return vec4(0.); u=v; q=vec3(v,c.w); float z=textureLod(tVor,uVorT.xy+v*uVorT.zw,0.).a; if(z<.01){ t0=t; continue; } float d=c.w-z;
-    if(d>0.02){ if(d>(t-t0)*1.8+.45){ t0=t; continue; } float a=t0,b=t; for(int k=0;k<6;k++){ float m=(a+b)*.5; vec4 e=uVorM*vec4(p+R*m,1.); vec2 g=e.xy/e.w*.5+.5; float y=textureLod(tVor,uVorT.xy+g*uVorT.zw,0.).a; if(y>.01&&e.w>y) { b=m; u=g; } else a=m; } t=b; da=true; break; } t0=t; }
+  float N=uSpiegel>1.5?(weit>20.?26.:18.):13.; float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))); float t0=0.; vec2 u=vec2(0.); bool da=false; float t=0.; vec3 q=vec3(0.);
+  for(int i=0;i<26;i++){ if(float(i)>=N) break; float f=(float(i)+.9+w*.12)/N; t=.03+f*f*weit; vec4 c=uVorM*vec4(p+R*t,1.); if(c.w<.12) return vec4(0.); vec2 v=c.xy/c.w*.5+.5; if(v.x<=.002||v.y<=.002||v.x>=.998||v.y>=.998) return vec4(0.); u=v; q=vec3(v,c.w); float z=textureLod(tVor,uVorT.xy+v*uVorT.zw,0.).a; if(z<.01){ t0=t; continue; } float d=c.w-z;
+    if(d>0.02){ if(d>(t-t0)*1.8+.45){ t0=t; continue; } float a=t0,b=t; for(int k=0;k<5;k++){ float m=(a+b)*.5; vec4 e=uVorM*vec4(p+R*m,1.); vec2 g=e.xy/e.w*.5+.5; float y=textureLod(tVor,uVorT.xy+g*uVorT.zw,0.).a; if(y>.01&&e.w>y) { b=m; u=g; } else a=m; } t=b; da=true; break; } t0=t; }
   float rand=smoothstep(0.,.10,u.x)*smoothstep(1.,.90,u.x)*smoothstep(0.,.10,u.y)*smoothstep(1.,.86,u.y); float k=1.;
   if(!da){ float z=textureLod(tVor,uVorT.xy+u*uVorT.zw,0.).a; if(z<q.z+1.) return vec4(0.); k=.7; }
   return vec4(min(textureLod(tVor,uVorT.xy+u*uVorT.zw,clamp((unscharf+.06)*(1.+t*.45)*4.2,0.,5.)).rgb,vec3(7.)),rand*k); }`;
@@ -2031,16 +2031,17 @@ uniform sampler2DShadow tSonne,tSonneD; uniform sampler2D tSonneT; uniform mat4 
 float sonne(vec3 p,vec3 n){
   if(uSonneAn<.5) return 0.;
   vec3 q=(uSonneM*vec4(p+n*.022+uSonneR*.012,1.)).xyz*.5+.5; if(q.x<=0.||q.y<=0.||q.x>=1.||q.y>=1.||q.z>=1.) return 1.;
-  float s; if(uSonneAn<1.5) s=texture(tSonne,q);
-  else { float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; float zb=0.,m=0.; for(int i=0;i<5;i++){ float f=float(i); float a=w+f*2.39996; float z=texture2D(tSonneT,q.xy+vec2(cos(a),sin(a))*sqrt((f+.3)/5.)*.34/uSonneB).r; if(z<q.z-.0006){ zb+=z; m+=1.; } }
-    float r=.016; if(m>0.) r=clamp((q.z-zb/m)*uSonneH*.009,.012,.085); if(m<.5) s=1.; else { r/=uSonneB; s=0.; for(int i=0;i<14;i++){ float f=float(i); float a=w+f*2.39996; s+=texture(tSonne,vec3(q.xy+vec2(cos(a),sin(a))*sqrt((f+.5)/14.)*r,q.z)); } s/=14.; } }
-  if(s>.01){ vec3 d=q; d.z-=.035/uSonneH; float e=.012/uSonneB; float k=uSonneAn<1.5?texture(tSonneD,d):(texture(tSonneD,d+vec3(e,e,0.))+texture(tSonneD,d+vec3(-e,e,0.))+texture(tSonneD,d+vec3(e,-e,0.))+texture(tSonneD,d-vec3(e,e,0.)))*.25; s*=k; }
+  float s; if(uSonneAn<1.5) s=textureLod(tSonne,q,0.);
+  else { float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))))*6.2832; float zb=0.,m=0.; for(int i=0;i<5;i++){ float f=float(i); float a=w+f*2.39996; float z=textureLod(tSonneT,q.xy+vec2(cos(a),sin(a))*sqrt((f+.3)/5.)*.34/uSonneB,0.).r; if(z<q.z-.0006){ zb+=z; m+=1.; } }
+    float r=.016; if(m>0.) r=clamp((q.z-zb/m)*uSonneH*.009,.012,.085); if(m<.5) s=1.; else { r/=uSonneB; s=0.; for(int i=10;i<14;i++){ float f=float(i); float a=w+f*2.39996; s+=textureLod(tSonne,vec3(q.xy+vec2(cos(a),sin(a))*sqrt((f+.5)/14.)*r,q.z),0.); }
+      if(s>.01&&s<3.99){ for(int i=0;i<10;i++){ float f=float(i); float a=w+f*2.39996; s+=textureLod(tSonne,vec3(q.xy+vec2(cos(a),sin(a))*sqrt((f+.5)/14.)*r,q.z),0.); } s/=14.; } else s*=.25; } }   // Rand einig: ganz hell oder ganz dunkel, der Rest wird gespart
+  if(s>.01){ vec3 d=q; d.z-=.035/uSonneH; float e=.012/uSonneB; float k=textureLod(tSonneD,d,0.); if(uSonneAn>1.5&&k>0.&&k<1.) k=(textureLod(tSonneD,d+vec3(e,e,0.),0.)+textureLod(tSonneD,d+vec3(-e,e,0.),0.)+textureLod(tSonneD,d+vec3(e,-e,0.),0.)+textureLod(tSonneD,d-vec3(e,e,0.),0.))*.25; s*=k; }
   return s; }
 float schatten(vec3 p){
   vec4 q=uSchattenM*vec4(p,1.); vec3 c=q.xyz*.5+.5; if(uSchattenAn<.5||c.x<=0.||c.y<=0.||c.x>=1.||c.y>=1.) return 0.;
   float s=0.; float e=uSchattenPx*1.6;
-#define T(ox,oy) { float d=texture2D(tSchatten,c.xy+vec2(ox,oy)*e).r; float h=(c.z-d)*uSchattenH; s+=step(.04,h)*(1.-smoothstep(1.2,4.2,h)); }
-  if(uSchattenAn>1.5){ T(-1.,-1.) T(1.,-1.) T(-1.,1.) T(1.,1.) T(0.,0.) T(0.,1.7) T(1.7,0.) T(-1.7,0.) T(0.,-1.7) return s/9.; }
+#define T(ox,oy) { float d=textureLod(tSchatten,c.xy+vec2(ox,oy)*e,0.).r; float h=(c.z-d)*uSchattenH; s+=step(.04,h)*(1.-smoothstep(1.2,4.2,h)); }
+  if(uSchattenAn>1.5){ T(-1.,-1.) T(1.,-1.) T(-1.,1.) T(1.,1.) if(s<=0.) return 0.; T(0.,0.) T(0.,1.7) T(1.7,0.) T(-1.7,0.) T(0.,-1.7) return s/9.; }
   T(-.7,-.7) T(.7,-.7) T(-.7,.7) T(.7,.7) return s*.25; }
 void main(){
 #ifdef SONDE
@@ -2051,8 +2052,8 @@ void main(){
 #ifdef SPIEGELND
   // Tiefe: der Blick läuft ein Stück in Fugen und Risse hinein, statt über eine flache Tapete zu gleiten
   if(uRelief>.5){ float nahr=distance(cameraPosition,vP); float t=sch<.5?.008:sch<1.5?.007:sch<2.5?0.:sch<3.5?.004:sch<4.5?.004:sch<5.5?.008:sch<6.5?.016:abs(sch-8.)<.5?.028:abs(sch-18.)<.5?.006:abs(sch-19.)<.5?.012:abs(sch-20.)<.5?.007:abs(sch-21.)<.5?.020:0.; t*=smoothstep(9.,4.,nahr);
-    if(t>1e-4){ vec3 g=normalize(vN),vb=(cameraPosition-vP)/nahr; vec3 a1=cross(dpy,g),a2=cross(g,dpx); float de=dot(dpx,a1); de=abs(de)<1e-12?1e-12:de; float vn=max(dot(vb,g),.28); vec3 o=-(vb-g*dot(vb,g))/vn; vec2 lauf=vec2(dot(o,a1*dux.x+a2*duy.x),dot(o,a1*dux.y+a2*duy.y))/de*t; float vor=0.,h=0.; vec2 uv0=vUv;
-      for(int i=0;i<9;i++){ h=clamp((.93-textureGrad(tRelief,vec3(uv0,sch),dux*1.5,duy*1.5).b)*1.9,0.,1.); float s=float(i)/8.; if(s>=h){ float v0=vor-(s-.125),v1=s-h; uv0-=lauf*.125*clamp(v1/max(v1+v0,1e-4),0.,1.); break; } vor=h; uv0+=lauf*.125; } uvp=uv0; } }
+    if(t>1e-4){ vec3 g=normalize(vN),vb=(cameraPosition-vP)/nahr; vec3 a1=cross(dpy,g),a2=cross(g,dpx); float de=dot(dpx,a1); de=abs(de)<1e-12?1e-12:de; float vn=max(dot(vb,g),.28); vec3 o=-(vb-g*dot(vb,g))/vn; vec2 lauf=vec2(dot(o,a1*dux.x+a2*duy.x),dot(o,a1*dux.y+a2*duy.y))/de*t; float vor=0.,h=0.; vec2 uv0=vUv; float px2=max(min(dot(dux,dux),dot(duy,duy)),max(dot(dux,dux),dot(duy,duy))/16.),lo=.5*log2(max(px2,1e-12))+log2(float(textureSize(tRelief,0).x)*1.5);
+      if(dot(lauf,lauf)>px2*.2) for(int i=0;i<9;i++){ h=clamp((.93-textureLod(tRelief,vec3(uv0,sch),lo).b)*1.9,0.,1.); float s=float(i)/8.; if(s>=h){ float v0=vor-(s-.125),v1=s-h; uv0-=lauf*.125*clamp(v1/max(v1+v0,1e-4),0.,1.); break; } vor=h; uv0+=lauf*.125; } uvp=uv0; } }
 #endif
   vec4 A=textureGrad(tFarbe,vec3(uvp,sch),dux,duy),B=textureGrad(tRelief,vec3(uvp,sch),dux,duy);
   vec3 alb=A.rgb*A.rgb*vFarbe.rgb; float rau=A.a,met=B.a,hoehl=B.b;
@@ -2060,7 +2061,7 @@ void main(){
 #ifndef BLATT
   // Nahstruktur: dieselbe Schicht noch einmal klein und gedreht darüber, verschwindet mit der Entfernung
   float nahw=smoothstep(7.,1.2,distance(cameraPosition,vP)); vec2 nahn=vec2(0.);
-  if(nahw>.01&&abs(sch-16.)>.5&&abs(sch-13.)>.5){ bool ho=abs(sch-5.)<.5; bool me=(sch>1.5&&sch<4.5)||abs(sch-7.)<.5||abs(sch-12.)<.5; float s2=ho?15.:me?12.:19.; vec2 u2=ho?uvp*vec2(2.7,1.9):mat2(.8,.6,-.6,.8)*uvp*(me?5.3:3.7); vec4 A2=texture(tFarbe,vec3(u2,s2)),B2=texture(tRelief,vec3(u2,s2)); float mi=dot(textureLod(tFarbe,vec3(u2,s2),8.).rgb,vec3(.333)),fe=dot(A2.rgb,vec3(.333)); alb*=mix(1.,clamp(pow(fe/max(mi,.05),ho?1.:2.2),.5,1.6),nahw*(ho?.35:.75)); hoehl=mix(hoehl,hoehl*(.55+.6*B2.b),nahw*.6); rau=clamp(rau+(A2.a-.6)*.18*nahw,.05,1.); nahn=(B2.rg*2.-1.004)*nahw*.55; }
+  if(nahw>.01&&abs(sch-16.)>.5&&abs(sch-13.)>.5){ bool ho=abs(sch-5.)<.5; bool me=(sch>1.5&&sch<4.5)||abs(sch-7.)<.5||abs(sch-12.)<.5; float s2=ho?15.:me?12.:19.; mat2 mu=ho?mat2(2.7,0.,0.,1.9):mat2(.8,.6,-.6,.8)*(me?5.3:3.7); vec2 u2=mu*uvp,d2x=mu*dux,d2y=mu*duy; vec4 A2=textureGrad(tFarbe,vec3(u2,s2),d2x,d2y),B2=textureGrad(tRelief,vec3(u2,s2),d2x,d2y); float mi=dot(textureLod(tFarbe,vec3(u2,s2),8.).rgb,vec3(.333)),fe=dot(A2.rgb,vec3(.333)); alb*=mix(1.,clamp(pow(fe/max(mi,.05),ho?1.:2.2),.5,1.6),nahw*(ho?.35:.75)); hoehl=mix(hoehl,hoehl*(.55+.6*B2.b),nahw*.6); rau=clamp(rau+(A2.a-.6)*.18*nahw,.05,1.); nahn=(B2.rg*2.-1.004)*nahw*.55; }
 #endif
 #endif
 float emi=max(vFarbe.a,0.); float hautA=0.;
@@ -2110,9 +2111,9 @@ float emi=max(vFarbe.a,0.); float hautA=0.;
 #endif
 #ifdef SPIEGELND
   // Gebrauch: Kanten sind abgestoßen (Lack bis aufs Metall, Holz und Stein heller), an Wänden laufen Schmutzfahnen herunter
-  if(uRelief>.5){ float kr=length(fwidth(ng))/max(length(fwidth(vP)),1e-6); float kante=smoothstep(26.,110.,kr)*smoothstep(16.,5.,dist); if(kante>.01&&emi<.2){ float m=texture(tFarbe,vec3((vP.xz+vP.y*vec2(.7,-.4))*1.7,22.)).g; kante*=smoothstep(.12,.55,m+.25); bool la=abs(sch-2.)<.5; if(la){ alb=mix(alb,vec3(.40,.38,.35),kante*.85); met=mix(met,.8,kante); rau=mix(rau,.34,kante); } else if(sch>7.5||sch<1.5||abs(sch-5.)<.5||abs(sch-6.)<.5) alb*=1.+.42*kante; }
+  if(uRelief>.5){ float kr=length(fwidth(ng))/max(length(fwidth(vP)),1e-6); float kante=smoothstep(26.,110.,kr)*smoothstep(16.,5.,dist); if(kante>.01&&emi<.2){ float m=textureGrad(tFarbe,vec3((vP.xz+vP.y*vec2(.7,-.4))*1.7,22.),(dpx.xz+dpx.y*vec2(.7,-.4))*1.7,(dpy.xz+dpy.y*vec2(.7,-.4))*1.7).g; kante*=smoothstep(.12,.55,m+.25); bool la=abs(sch-2.)<.5; if(la){ alb=mix(alb,vec3(.40,.38,.35),kante*.85); met=mix(met,.8,kante); rau=mix(rau,.34,kante); } else if(sch>7.5||sch<1.5||abs(sch-5.)<.5||abs(sch-6.)<.5) alb*=1.+.42*kante; }
 #ifdef LM
-    float wand=1.-smoothstep(.2,.5,abs(ng.y)); if(wand>.5&&dist<45.){ float q=abs(ng.x)>.5?vP.z:vP.x; float f1=texture(tFarbe,vec3(q*.23+vP.y*.004,vP.y*.016+.3,22.)).g,f2=texture(tFarbe,vec3(q*.9,vP.y*.03,22.)).b; float fahne=smoothstep(.35,.95,f1*.65+f2*.5); alb*=1.-.30*fahne*vec3(.85,.95,1.1); rau=min(1.,rau+.12*fahne); }
+    float wand=1.-smoothstep(.2,.5,abs(ng.y)); if(wand>.5&&dist<45.){ bool sx=abs(ng.x)>.5; float q=sx?vP.z:vP.x; vec2 qa=vec2(sx?dpx.z:dpx.x,dpx.y),qb=vec2(sx?dpy.z:dpy.x,dpy.y); float f1=textureGrad(tFarbe,vec3(q*.23+vP.y*.004,vP.y*.016+.3,22.),qa*vec2(.23,.016),qb*vec2(.23,.016)).g,f2=textureGrad(tFarbe,vec3(q*.9,vP.y*.03,22.),qa*vec2(.9,.03),qb*vec2(.9,.03)).b; float fahne=smoothstep(.35,.95,f1*.65+f2*.5); alb*=1.-.30*fahne*vec3(.85,.95,1.1); rau=min(1.,rau+.12*fahne); }
 #endif
   }
 #endif
@@ -2199,11 +2200,11 @@ float emi=max(vFarbe.a,0.); float hautA=0.;
 #else
     vec3 Rb=R;
 #endif
+    vec4 q=rau*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a4=min(q.x*q.x,exp2(-9.28*ndv))*q.x+q.y; vec2 ab=vec2(-1.04,1.04)*a4+q.zw;
     vec3 u=textureLod(tUmgebung,Rb,sqrt(rau)*6.2).rgb*netz; float treu=0.;
 #ifdef SPIEGELND
-    float sw=smoothstep(.50,.16,rau); if(uSpiegel>.5&&sw>.02&&dist<42.){ vec3 ns=normalize(mix(ng,n,mix(.55,.12,pf))); vec4 sp=spiegel(vP+ng*.03,reflect(-V,ns),rau,mix(16.,30.,pf)); treu=sp.a*sw*smoothstep(42.,28.,dist); u=mix(u,sp.rgb,treu); }
+    float sw=smoothstep(.50,.16,rau); { vec3 sf=F0*ab.x+ab.y; sw*=smoothstep(.022,.045,max(sf.r,max(sf.g,sf.b))); } if(uSpiegel>.5&&sw>.04&&dist<42.){ vec3 ns=normalize(mix(ng,n,mix(.55,.12,pf))); vec4 sp=spiegel(vP+ng*.03,reflect(-V,ns),rau,mix(16.,30.,pf)); treu=sp.a*sw*smoothstep(42.,28.,dist); u=mix(u,sp.rgb,treu); }
 #endif
-    vec4 q=rau*vec4(-1.,-.0275,-.572,.022)+vec4(1.,.0425,1.04,-.04); float a4=min(q.x*q.x,exp2(-9.28*ndv))*q.x+q.y; vec2 ab=vec2(-1.04,1.04)*a4+q.zw;
     float hell=dot(E+Se*sonnN*.6,vec3(.3,.5,.2)); float occ=mix(mix(clamp(hell*2.6,0.05,1.),1.,pf*.45)*ao,1.,treu); c+=u*(F0*ab.x+ab.y)*occ; }
   // bewegte Lichter
   for(int i=0;i<${DYN_MAX};i++){ if(i>=uDynN) break; vec3 l=uDynP[i].xyz-vP; float d2=dot(l,l); float rw=uDynP[i].w; if(d2>rw*rw) continue; float d=sqrt(d2); l/=max(d,1e-3); float f=1.-d2/(rw*rw); f*=f/(d2+.6); if(uDynF[i].w>-1.5) { f*=smoothstep(uDynF[i].w,uDynF[i].w+.09,dot(-l,uDynR[i]));
@@ -2236,7 +2237,7 @@ const MAT_GLAS = new THREE.ShaderMaterial({ uniforms: { ...U }, side: THREE.Doub
   vertexShader: `varying vec3 vP,vN; varying vec2 vUv; void main(){ vec4 w=modelMatrix*vec4(position,1.); vP=w.xyz; vN=normal; vUv=uv; gl_Position=projectionMatrix*viewMatrix*w; }`,
   fragmentShader: `precision highp sampler2DArray; uniform sampler2DArray tFarbe,tRelief; uniform samplerCube tUmgebung; uniform float uNetz; varying vec3 vP,vN; varying vec2 vUv; ${GLSL_HIMMEL} ${GLSL_SPIEGEL}
   void main(){ vec3 V=normalize(cameraPosition-vP); vec3 n=vN*sign(dot(vN,V)); float f=.04+.96*pow(1.-clamp(dot(n,V),0.,1.),5.); float s=texture(tRelief,vec3(vUv*.5,0.)).b; float d=rausch(vUv*1.3)*.6+rausch(vUv*5.)*.4; float schmutz=smoothstep(.42,.95,d)*.5+smoothstep(.7,.35,s)*.2; float gegen=pow(max(dot(-V,uSonneR),0.),3.);
-    vec3 r=textureLod(tUmgebung,reflect(-V,n),1.).rgb; if(uSpiegel>.5&&f>.05){ vec4 sp=spiegel(vP+n*.03,reflect(-V,n),.03,22.); r=mix(r,sp.rgb,sp.a); } vec3 c=uHorizont*.20*uHimmelK+uSonneF*(.05+gegen*.40); float a=clamp(.05+schmutz*.42,0.,.7); vec3 aus=(c*a+r*f*.7)*mix(.03,1.,uNetz); gl_FragColor=vec4(aus,a*.75+f*.4); }`,
+    vec3 r=textureLod(tUmgebung,reflect(-V,n),1.).rgb; if(uSpiegel>.5&&f>.065){ vec4 sp=spiegel(vP+n*.03,reflect(-V,n),.03,22.); r=mix(r,sp.rgb,sp.a*smoothstep(.065,.13,f)); } vec3 c=uHorizont*.20*uHimmelK+uSonneF*(.05+gegen*.40); float a=clamp(.05+schmutz*.42,0.,.7); vec3 aus=(c*a+r*f*.7)*mix(.03,1.,uNetz); gl_FragColor=vec4(aus,a*.75+f*.4); }`,
   blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor });
 
 const MAT_WASSER = new THREE.ShaderMaterial({ uniforms: { ...U },
@@ -2380,6 +2381,10 @@ function leseLicht(M, x, y, z, aus) {
 const BLOCK = 11;                  // Kantenlänge der Sichtblöcke in Metern
 
 /* Dinge des Dünenhofs; q zeichnet einen Quader, st setzt den Stoff, z würfelt */
+/* Tiefenvorlauf: Die feste Anlage wird erst nur als Tiefe gezeichnet. Der teure Farbshader rechnet danach je Bildpunkt einmal statt für jede verdeckte Fläche. */
+const vorMaterial = (def, wind) => new THREE.ShaderMaterial({ defines: def, uniforms: wind ? { uZeit: U.uZeit, uWind: U.uWind } : {}, vertexShader: wind ? VERT : 'void main(){ vec4 w=modelMatrix*vec4(position,1.); gl_Position=projectionMatrix*viewMatrix*w; }', fragmentShader: 'void main(){}', colorWrite: false, side: wind ? THREE.DoubleSide : THREE.FrontSide, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
+const MAT_VOR = vorMaterial({}, false), MAT_VORWIND = vorMaterial({ WIND: 1 }, true);
+
 const DING_WUESTE = {
   bogen(g, d, z, st) { const n = 16, r = d.r, h = d.h, t = d.t / 2; st(d.stoff, d.farbe); const P = i => { const a = Math.PI * (1 - i / n); return [Math.cos(a) * r, Math.sin(a) * r]; };
     for (const s of [-1, 1]) for (let i = 0; i < n; i++) { const [xa, ya] = P(i), [xb, yb] = P(i + 1), e = [[xa, ya], [xb, yb], [xb, h], [xa, h]].map(([x, y]) => g.punkt(x, y, s * t, 0, 0, s, x * 0.5, (y + d.p[1]) * 0.5)); g.passend4(...e); }
@@ -2485,7 +2490,7 @@ function flaechenprobe(geo, z) {
 }
 
 class Anlage {
-  constructor(K) { this.K = K; this.szene = new THREE.Group(); this.bloecke = []; this.entsorgen = []; }
+  constructor(K) { this.K = K; this.szene = new THREE.Group(); this.vorSzene = new THREE.Scene(); this.vorSzene.matrixWorldAutoUpdate = false; this.bloecke = []; this.entsorgen = []; }
   async baue(renderer, tex, texel, melde) {
     const K = this.K, S = K.stimmung, schilder = maleSchilder(tex, K.schilder); this.szene.matrixAutoUpdate = false;
     // 1 · Zierrat sammeln, nach Blöcken getrennt
@@ -2504,16 +2509,17 @@ class Anlage {
     K.fest.forEach((q, i) => { if (!q.sichtbar || !q.flaechen) return; const b = q.b, gross = K.festImmer || b[3] - b[0] > 15 || b[5] - b[2] > 15, k = gross ? 'alle' + (b[4] > 3.2 ? 1 : 0) : Math.floor((b[0] + b[3]) / 2 / BLOCK) + '|' + ((b[1] + b[4]) / 2 > 3.2 ? 1 : 0) + '|' + Math.floor((b[2] + b[5]) / 2 / BLOCK); let g = fest.get(k); if (!g) { g = new GeoBauer(); g.LM = []; fest.set(k, g); }
       g.stoff(q.stoff, q.farbe, q.emissiv).mass(0.5); const holz = q.stoff === 'holz' && b[3] - b[0] > b[5] - b[2]; const buch = q.stoff === 'buecher', lehm = q.stoff === 'lehm';
       g.quader(...b, q.fase, { sicht: (a, v) => q.flaechen & (1 << (a * 2 + (v > 0 ? 1 : 0))), vNull: buch ? b[1] : 0, vs: buch ? 0.4 * Math.round((b[4] - b[1]) / 0.44) / (b[4] - b[1]) : lehm ? 0.55 : 1, us: lehm ? 0.55 : 1, dreh: holz && false, lm: (a, v, s, t) => { const c = licht.flaechen[i * 6 + a * 2 + (v > 0 ? 1 : 0)]; if (!c) return [0, 0]; return [(c.x + 0.5 + s * (c.w - 1)) / licht.B, (c.y + 0.5 + t * (c.h - 1)) / licht.H]; } }); });
-    const neu = (g, m, immer, extra) => { const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; this.szene.add(o); this.entsorgen.push(g); if (immer) o.userData.immer = true; this.bloecke.push({ o, immer: !!immer, kugel: g.boundingSphere, ...extra }); return o; };
+    const neu = (g, m, immer, extra) => { const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; this.szene.add(o); this.vorlauf(o, MAT_VOR); this.entsorgen.push(g); if (immer) o.userData.immer = true; this.bloecke.push({ o, immer: !!immer, kugel: g.boundingSphere, ...extra }); return o; };
     for (const [k, g] of fest) neu(g.geometrie(), matLM, k.startsWith('alle'));
     let o = 0; for (const [, g] of zier) { const n = g.n, L = new Float32Array(n * 3), R = new Float32Array(n * 3); for (let i = 0; i < n; i++) { const a = (o + i) * 6, D = licht.punkte, l = D[a] * 0.3 + D[a + 1] * 0.55 + D[a + 2] * 0.15 || 1e-6; for (let c = 0; c < 3; c++) { L[i * 3 + c] = D[a + c]; R[i * 3 + c] = D[a + 3 + c] / l; } } o += n; neu(g.geometrie({ aLicht: new THREE.BufferAttribute(L, 3), aRicht: new THREE.BufferAttribute(R, 3) }), matVL, false, { zierrat: true }); }
     this.bauePflanzen(pf.aus); baueTuecher(this); baueSchwarm(this); this.baueGlas(); this.sichtbarkeit(); this.baueHimmel(); this.sonnenkarte(renderer); this.setzeStimmung(); this.spiegele(renderer);
   }
+  vorlauf(o, mat) { const v = o.isInstancedMesh ? new THREE.InstancedMesh(o.geometry, mat, 0) : new THREE.Mesh(o.geometry, mat); if (o.isInstancedMesh) { v.instanceMatrix = o.instanceMatrix; v.count = o.count; v.boundingSphere = o.boundingSphere; } v.matrixAutoUpdate = false; v.userData.zu = o; this.vorSzene.add(v); }
   bauePflanzen(l) {
     this.pflanzen = []; if (!l.length) return; const form = { wedel: [baueWedel(20, 0.86), baueWedel(8, 0.92)], dattel: [baueWedel(24, 0.78), baueWedel(12, 0.78)], blatt: [baueBlatt(5), baueBlatt(2)] }, mat = material({ VL: 1, BLATT: 1, WIND: 1 }, {}, { side: THREE.DoubleSide }), grp = new Map(), li = new Float32Array(12); this.entsorgen.push(mat, ...form.wedel, ...form.dattel, ...form.blatt);
     for (const p of l) { const k = p.art + Math.floor(p.p[0] / 7) + '|' + Math.floor(p.p[2] / 7); (grp.get(k) || grp.set(k, []).get(k)).push(p); }
     for (const g of grp.values()) { const n = g.length, L = new Float32Array(n * 3), R = new Float32Array(n * 3), mitte = new THREE.Vector3(); g.forEach((p, i) => { leseLicht(this.licht.messnetz, p.p[0], p.p[1] + 0.35, p.p[2], li); for (let c = 0; c < 3; c++) { L[i * 3 + c] = li[c] * 0.6 + li[3 + c] * 0.4 + li[6 + c] * 0.8; } const a = li[6] + li[7] + li[8], b = li[0] + li[1] + li[2] + li[3] + li[4] + li[5], k = klemme(a / (a + b * 0.4 + 1e-4), 0, 1); for (let c = 0; c < 3; c++) R[i * 3 + c] = li[9 + c] * k; mitte.x += p.p[0] / n; mitte.y += p.p[1] / n; mitte.z += p.p[2] / n; });
-      const paar = [0, 1].map(s => { const geo = form[g[0].art][s].clone(); geo.setAttribute('aLicht', new THREE.InstancedBufferAttribute(L, 3)); geo.setAttribute('aRicht', new THREE.InstancedBufferAttribute(R, 3)); const m = new THREE.InstancedMesh(geo, mat, n); g.forEach((p, i) => { m.setMatrixAt(i, p.m); m.setColorAt(i, new THREE.Color(p.f[0], p.f[1], p.f[2])); }); m.computeBoundingSphere(); m.matrixAutoUpdate = false; this.szene.add(m); this.entsorgen.push(geo, m); return m; });
+      const paar = [0, 1].map(s => { const geo = form[g[0].art][s].clone(); geo.setAttribute('aLicht', new THREE.InstancedBufferAttribute(L, 3)); geo.setAttribute('aRicht', new THREE.InstancedBufferAttribute(R, 3)); const m = new THREE.InstancedMesh(geo, mat, n); g.forEach((p, i) => { m.setMatrixAt(i, p.m); m.setColorAt(i, new THREE.Color(p.f[0], p.f[1], p.f[2])); }); m.computeBoundingSphere(); m.matrixAutoUpdate = false; this.szene.add(m); this.vorlauf(m, MAT_VORWIND); this.entsorgen.push(geo, m); return m; });
       this.pflanzen.push({ nah: paar[0], fern: paar[1], mitte, kugel: paar[0].boundingSphere }); }
   }
   baueGlas() {
@@ -2556,9 +2562,9 @@ class Anlage {
   fuerAnsicht(kam) {
     const Z = this.zellen, p = kam.position, i = klemme(Math.floor((p.x - Z.x0) / Z.s), 0, Z.nx - 1), j = klemme(Math.floor((p.z - Z.z0) / Z.s), 0, Z.nz - 1), d = Z.d[((p.y > 3.7 ? 1 : 0) * Z.nz + j) * Z.nx + i], frei = this.alleZeigen;
     const zoom = kam.projectionMatrix.elements[5]; for (const b of this.bloecke) { const a = frei || d[b.nr] === 1; b.o.visible = a; if (a && b.zierrat) { const g = b.o.geometry, u = g.userData; g.setDrawRange(0, b.kugel.center.distanceTo(p) - b.kugel.radius * 0.6 < 7 * zoom ? u.alle : u.grob); } }
-    for (const q of this.pflanzen) { const a = frei || d[q.nr] === 1, e = q.mitte.distanceTo(p) / (zoom * 0.7); q.nah.visible = a && e < 7.5; q.fern.visible = a && e >= 7.5; }
+    for (const q of this.pflanzen) { const a = frei || d[q.nr] === 1, e = q.mitte.distanceTo(p) / (zoom * 0.7); q.nah.visible = a && e < 7.5; q.fern.visible = a && e >= 7.5; } for (const v of this.vorSzene.children) v.visible = v.userData.zu.visible;
   }
-  weg() { for (const e of this.entsorgen) e.dispose?.(); this.entsorgen = []; this.szene.clear(); U.uUmgebungAn.value = 0; U.tUmgebung.value = null; U.uSonneAn.value = 0; U.tSonne.value = U.tSonneD.value; U.tSonneT.value = null; }
+  weg() { for (const e of this.entsorgen) e.dispose?.(); this.entsorgen = []; this.szene.clear(); this.vorSzene.clear(); U.uUmgebungAn.value = 0; U.tUmgebung.value = null; U.uSonneAn.value = 0; U.tSonne.value = U.tSonneD.value; U.tSonneT.value = null; }
 }
 
 /* ============================================================================
@@ -3257,7 +3263,7 @@ class Nachbearbeitung {
     // Lichtbahnen: Strahl für Strahl durch die Schattenkarte der Sonne laufen und zählen, wie viel Dunst beschienen ist
     this.mBahn = neu(`precision highp sampler2DShadow; uniform sampler2D tTiefe; uniform sampler2DShadow tSonne; uniform mat4 uSonneM,uKamW[4]; uniform vec4 uKam[4]; uniform vec2 uNF; uniform vec3 uSonneR; uniform float uDunst; float li(vec2 u){ float d=texture2D(tTiefe,u).r; return d<.047?0.:uNF.x*uNF.y/(uNF.y-d*(uNF.y-uNF.x)); }
       void main(){ vec2 c=floor(clamp(v,0.,.99999)*uTeil); int id=int(c.x+c.y*uTeil.x+.5); vec4 k=uKam[id]; vec3 n=vec3(((v*uTeil-c)*2.-1.)*k.xy,-1.); float tief=li(v); if(tief<=0.){ gl_FragColor=vec4(0.); return; } float len=length(n),l=min(tief*len,30.); mat4 W=uKamW[id]; vec3 d=mat3(W)*(n/len),o=W[3].xyz;
-        vec3 a=(uSonneM*vec4(o,1.)).xyz*.5+.5,b=mat3(uSonneM)*d*.5; float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.; const int N=18; for(int i=0;i<N;i++){ float f=(float(i)+w)/float(N); float t=l*f*f; vec3 q=a+b*t; float g=2.*l*f/float(N); s+=texture(tSonne,q)*g*exp(-t*.05); }
+        vec3 a=(uSonneM*vec4(o,1.)).xyz*.5+.5,b=mat3(uSonneM)*d*.5; float w=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),s=0.; const int N=12; for(int i=0;i<N;i++){ float f=(float(i)+w)/float(N); float t=l*f*f; vec3 q=a+b*t; float g=2.*l*f/float(N); s+=textureLod(tSonne,q,0.)*g*exp(-t*.05); }
         float m=max(dot(d,uSonneR),0.); s*=.35+.9*pow(m,3.)+1.6*pow(m,14.); gl_FragColor=vec4(s*uDunst*.045); }`, { tTiefe: { value: null }, tSonne: U.tSonne, uSonneM: U.uSonneM, uSonneR: U.uSonneR, uDunst: { value: 1 }, uKam: this.mAO.uniforms.uKam, uNF: this.mAO.uniforms.uNF, uKamW: { value: Array.from({ length: 4 }, () => new THREE.Matrix4()) } });
     this.mAOw = neu(`uniform sampler2D tB; void main(){ float s=0.; for(int j=0;j<4;j++) for(int i=0;i<4;i++) s+=texture2D(tB,kl(v+(vec2(float(i),float(j))-1.5)*uPx,v)).r; gl_FragColor=vec4(s/16.); }`, { tB: { value: null } });
     this.mHell = neu(`uniform sampler2D tB; void main(){ vec3 c=vec3(0.); for(int j=0;j<2;j++) for(int i=0;i<2;i++) c+=min(texture2D(tB,kl(v+(vec2(float(i),float(j))-.5)*uPx*2.,v)).rgb,vec3(24.)); c*=.25; float l=max(c.r,max(c.g,c.b)); gl_FragColor=vec4(c*smoothstep(1.1,3.2,l),1.); }`, { tB: { value: null } });
@@ -3529,7 +3535,7 @@ const $ = (s, w = document) => w.querySelector(s);
 function el(t, a = {}, ...k) { const e = document.createElement(t); for (const n in a) { if (n.startsWith('on')) e.addEventListener(n.slice(2), a[n]); else if (n === 'style') e.style.cssText = a[n]; else if (a[n] === true) e.setAttribute(n, ''); else if (a[n] !== false && a[n] != null) e.setAttribute(n, a[n]); } for (const x of k.flat()) if (x != null && x !== false) e.append(x); return e; }
 
 /* Einstellungen: lokal gespeichert; schlägt das fehl, gelten sie bis zum Schließen */
-const STANDARD = { maus: 1, mausInvers: false, rohmaus: false, padTempo: 1, zielhilfe: true, sichtfeld: 92, wackeln: 1, trefferzahlen: true, vollbild: false, vibration: true, farbenblind: false, teilung: 'auto', grafik: 'auto', fps: false, lautGesamt: 0.8, lautEffekte: 0.9, lautMusik: 0.55, name: '', netzFigur: null, netzGeraet: 'maus', tasten: TASTEN_STANDARD,
+const STANDARD = { maus: 1, mausInvers: false, rohmaus: false, padTempo: 1, zielhilfe: true, sichtfeld: 92, wackeln: 1, trefferzahlen: true, vollbild: false, vibration: true, farbenblind: false, teilung: 'auto', grafik: 'auto', autoStufe: 2, fps: false, lautGesamt: 0.8, lautEffekte: 0.9, lautMusik: 0.55, name: '', netzFigur: null, netzGeraet: 'maus', tasten: TASTEN_STANDARD,
   runde: { karte: 'gezeiten', modus: 'jeder', set: 'gemischt', eigene: ['gewehr', 'schrot', 'mp'], gold: true, medikit: false, heilung: false, zeit: 5, teams: false, limits: {} }, plaetze: [{ art: 'maus', figur: 'mb' }, { art: 'bot-mittel', figur: 'm' }, { art: 'bot-mittel', figur: 'j' }, { art: 'bot-mittel', figur: 'kiff' }] };
 const SPEICHERPLATZ = 'funkstille.v1';
 function ladeEinstellungen() { const e = structuredClone(STANDARD); try { const g = JSON.parse(localStorage.getItem(SPEICHERPLATZ) || '{}'); for (const k in e) if (k in g && typeof g[k] === typeof e[k]) e[k] = Array.isArray(e[k]) ? g[k] : typeof e[k] === 'object' ? { ...e[k], ...g[k] } : g[k]; e.tasten = { p1: { ...TASTEN_STANDARD.p1, ...g.tasten?.p1 }, p2: { ...TASTEN_STANDARD.p2, ...g.tasten?.p2 } }; if (!KARTEN[e.runde.karte]) e.runde.karte = 'gezeiten'; if (!MODI[e.runde.modus]) e.runde.modus = 'jeder'; if (!SETS[e.runde.set]) e.runde.set = 'gemischt'; if (!STUFEN[e.grafik]) e.grafik = 'auto'; if (e.plaetze.length !== 4) e.plaetze = structuredClone(STANDARD.plaetze); for (const p of e.plaetze) if (!FIGUREN.some(f => f.id === p.figur)) p.figur = FIGUREN[e.plaetze.indexOf(p)].id; } catch { /* Speicher gesperrt oder beschädigt: Standard gilt */ } return e; }
@@ -3581,7 +3587,7 @@ class Oberflaeche {
     const pz = v => Math.round(v * 100) + ' %', ton = () => this.app.ton.pegel(), R = { spiel: 'Spiel', tasten: 'Tasten', ton: 'Ton', grafik: 'Grafik' }; let inhalt;
     if (reiter === 'spiel') inhalt = el('div', { class: 'felder' }, this.regler('Mausempfindlichkeit', 'maus', 0.2, 3, 0.05, v => v.toFixed(2).replace('.', ',')), this.regler('Drehtempo ohne Maus', 'padTempo', 0.4, 2, 0.05, v => v.toFixed(2).replace('.', ',')), this.regler('Sichtfeld (bei 16:9)', 'sichtfeld', 70, 115, 1, v => v + '°'), this.regler('Kamerawackeln', 'wackeln', 0, 1, 0.1, pz), this.schalter('Schaden als Zahl zeigen', 'trefferzahlen'), this.schalter('Im Vollbild spielen', 'vollbild'), this.schalter('Gamepad vibriert', 'vibration'), this.schalter('Zielhilfe ohne Maus', 'zielhilfe'), this.schalter('Oben und unten tauschen', 'mausInvers'), this.schalter('Mausbeschleunigung des Systems umgehen', 'rohmaus'), this.schalter('Farbenblind-Modus: andere Farben, zusätzlich Zeichen', 'farbenblind', () => this.app.farbenNeu()), this.waehler('Bildteilung zu zweit', () => [['auto', 'Automatisch'], ['neben', 'Nebeneinander'], ['ueber', 'Übereinander']], () => this.e.teilung, v => { this.e.teilung = v; }, () => this.app.groesse()));
     if (reiter === 'ton') inhalt = el('div', { class: 'felder' }, this.regler('Gesamt', 'lautGesamt', 0, 1, 0.05, pz, ton), this.regler('Effekte', 'lautEffekte', 0, 1, 0.05, pz, ton), this.regler('Musik', 'lautMusik', 0, 1, 0.05, pz, ton));
-    if (reiter === 'grafik') inhalt = el('div', { class: 'felder' }, this.waehler('Grafikstufe', () => Object.entries(STUFEN).map(([k, s]) => [k, s.name]), () => this.e.grafik, v => { this.e.grafik = v; }, () => this.app.stufeNeu()), this.schalter('Anzeige für FPS, Bildzeit und Zeichenaufrufe', 'fps', () => { $('#fps').hidden = !this.e.fps; }), el('p', { class: 'hinweis' }, 'Automatisch hält 60 Bilder pro Sekunde und senkt zuerst die Auflösung, dann Umgebungsschatten, Leuchten, Schatten und Partikel.'));
+    if (reiter === 'grafik') inhalt = el('div', { class: 'felder' }, this.waehler('Grafikstufe', () => Object.entries(STUFEN).map(([k, s]) => [k, s.name]), () => this.e.grafik, v => { this.e.grafik = v; }, () => this.app.stufeNeu()), this.schalter('Anzeige für FPS, Bildzeit und Zeichenaufrufe', 'fps', () => { $('#fps').hidden = !this.e.fps; }), el('p', { class: 'hinweis' }, 'Automatisch sucht die schönste Stufe, die 60 Bilder pro Sekunde hält, und merkt sie sich. „Hoch“ zeigt immer alles und braucht eine kräftige Grafikkarte.'));
     if (reiter === 'tasten') { const block = (p, t) => el('section', {}, el('h3', {}, t), Object.keys(TASTEN_STANDARD[p]).map(a => { const b = el('button', { type: 'button', 'aria-label': AKTIONEN[a] + ' ändern', onclick: () => { b.classList.add('lauscht'); b.textContent = 'Taste drücken'; b.blur(); setTimeout(() => { this.app.ein.lauscht = c => { if (c) { const T = this.e.tasten; for (const q of ['p1', 'p2']) for (const k in T[q]) if (T[q][k] === c && !(q === p && k === a)) T[q][k] = q === p ? T[p][a] : ''; T[p][a] = c; this.sichere(); } this.einstellungen(zurueck, 'tasten'); }; }, 60); } }, tastenName(this.e.tasten[p][a])); return el('div', {}, el('span', {}, AKTIONEN[a]), b); })); inhalt = el('div', {}, el('p', { class: 'hinweis' }, 'Anklicken und neue Taste drücken, Esc bricht ab. Eine Taste gilt nur einmal; doppelte Belegungen werden getauscht oder geleert.'), el('div', { class: 'tasten', style: 'margin:14px 0' }, block('p1', 'Tastatur und Maus'), block('p2', 'Tastatur rechts')), this.knopf('Standardbelegung', () => { this.e.tasten = structuredClone(TASTEN_STANDARD); this.sichere(); this.einstellungen(zurueck, 'tasten'); })); }
     this.zeige(el('div', { class: 'schirm mitte dunkel' }, el('div', { class: 'fenster tafel' }, el('div', { class: 'reihe zwischen' }, el('h2', {}, 'Einstellungen'), this.knopf('Fertig', () => { this.app.ein.lauscht = null; zurueck(); }, 'haupt1', { 'data-zurueck': true })), el('div', { class: 'reiter', role: 'tablist' }, Object.entries(R).map(([k, t]) => el('button', { type: 'button', role: 'tab', 'aria-selected': String(k === reiter), 'data-start': k === reiter, onclick: () => { this.klang(); this.einstellungen(zurueck, k); } }, t))), inhalt)), 'einstellungen');
   }
@@ -3875,17 +3881,23 @@ class EgoWaffe {                      // Waffe und Hände eines Spielers, nur f�
 class Darstellung {
   constructor(leinwand) {
     const r = this.r = new THREE.WebGLRenderer({ canvas: leinwand, antialias: false, powerPreference: 'high-performance', stencil: false, depth: false, alpha: false }); r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.info.autoReset = false; r.shadowMap.enabled = false; VERDECKUNG.r = r; r.setPixelRatio(1);
-    this.szene = new THREE.Scene(); this.szene.matrixWorldAutoUpdate = false; this.nach = new Nachbearbeitung(r); this.schattenKam = new THREE.OrthographicCamera(); this.schattenKam.layers.set(1); this.schatten(2); { const g = 2048, t = new THREE.DepthTexture(g, g, THREE.UnsignedIntType); t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; this.sonneD = new THREE.WebGLRenderTarget(g, g, { depthTexture: t }); r.setRenderTarget(this.sonneD); r.clear(); r.setRenderTarget(null); U.tSonneD.value = U.tSonne.value = t; U.tSonneT.value = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); U.tSonneT.value.needsUpdate = true; this.leerSonne = U.tSonneT.value; } this.kameras = Array.from({ length: 4 }, () => { const k = new THREE.PerspectiveCamera(60, 1, 0.05, 160); k.matrixAutoUpdate = false; k.matrixWorldAutoUpdate = false; return k; }); this.leiter = { ...LEITER[0] }; this.zahlen = { rufe: 0, dreiecke: 0, jeAnsicht: [] };
+    this.szene = new THREE.Scene(); this.szene.matrixWorldAutoUpdate = false; this.nach = new Nachbearbeitung(r); this.schattenKam = new THREE.OrthographicCamera(); this.schattenKam.layers.set(1); this.schatten(2); { const g = 2048, t = new THREE.DepthTexture(g, g, THREE.UnsignedIntType); t.compareFunction = THREE.LessEqualCompare; t.minFilter = t.magFilter = THREE.LinearFilter; this.sonneD = new THREE.WebGLRenderTarget(g, g, { depthTexture: t }); r.setRenderTarget(this.sonneD); r.clear(); r.setRenderTarget(null); U.tSonneD.value = U.tSonne.value = t; U.tSonneT.value = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); U.tSonneT.value.needsUpdate = true; this.leerSonne = U.tSonneT.value; } this.kameras = Array.from({ length: 4 }, () => { const k = new THREE.PerspectiveCamera(60, 1, 0.05, 160); k.matrixAutoUpdate = false; k.matrixWorldAutoUpdate = false; return k; }); this.leiter = { ...LEITER[0] }; this.gpuZeiten = []; this.zahlen = { rufe: 0, dreiecke: 0, jeAnsicht: [] };
+  }
+  /* Rechenzeit der Grafikkarte messen, wo der Browser das erlaubt (Chrome, Edge). Das Ergebnis kommt ein paar Bilder später, ohne zu bremsen. */
+  gpuStart() { if (this.uhr === undefined) { const gl = this.r.getContext(); this.uhr = gl.getExtension('EXT_disjoint_timer_query_webgl2'); this.fragen = []; this.fragenFrei = []; this.uhrNr = 0; } if (!this.uhr || this.uhrNr++ % 2 || this.fragen.length > 5) return; const gl = this.r.getContext(), q = this.fragenFrei.pop() || gl.createQuery(); gl.beginQuery(this.uhr.TIME_ELAPSED_EXT, q); this.frage = q; }
+  gpuEnde() {
+    if (!this.uhr) return; const gl = this.r.getContext(); if (this.frage) { gl.endQuery(this.uhr.TIME_ELAPSED_EXT); this.fragen.push(this.frage); this.frage = null; }
+    while (this.fragen.length && gl.getQueryParameter(this.fragen[0], gl.QUERY_RESULT_AVAILABLE)) { const q = this.fragen.shift(), ms = gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6; this.fragenFrei.push(q); if (!gl.getParameter(this.uhr.GPU_DISJOINT_EXT) && ms > 0.05 && ms < 2000) { this.gpuZeiten.push(ms); if (this.gpuZeiten.length > 60) this.gpuZeiten.shift(); this.gpuMs = ms; } }
   }
   schatten(stufe) { const g = stufe >= 2 ? 2048 : 1024; if (this.sg === g) return; this.sg = g; this.sZiel?.depthTexture.dispose(); this.sZiel?.dispose(); this.sZiel = new THREE.WebGLRenderTarget(g, g, { depthTexture: new THREE.DepthTexture(g, g, THREE.UnsignedIntType) }); U.tSchatten.value = this.sZiel.depthTexture; U.uSchattenPx.value = 1 / g; }
   richteSchatten(I, s) { const k = this.schattenKam, m = _v((I[0] + I[3]) / 2, (I[1] + I[4]) / 2, (I[2] + I[5]) / 2), d = _v(s[0] * 0.22, 1, s[2] * 0.22).normalize(), h = 26; k.position.copy(m).addScaledVector(d, h / 2); k.up.set(0, 0, -1); k.lookAt(m); const b = (I[3] - I[0]) / 2 + 2, t = (I[5] - I[2]) / 2 + 2; k.left = -b; k.right = b; k.top = t; k.bottom = -t; k.near = 0; k.far = h; k.updateProjectionMatrix(); k.updateMatrixWorld(true); U.uSchattenH.value = h; U.uSchattenM.value.multiplyMatrices(k.projectionMatrix, k.matrixWorldInverse); }
   /* ansichten: [{x,y,w,h in CSS-Pixeln, kam, vor(), nach()}] */
   zeichne(ansichten, raster, stimmung) {
-    const r = this.r, n = this.nach, Z = this.zahlen, L = this.leiter; r.info.reset(); if (this.sonnenKam) U.uSonneAn.value = L.ao ? 2 : 1; if (L.schatten) { this.vorSchatten?.(); this.schatten(L.schatten); U.uSchattenAn.value = L.schatten; this.szene.overrideMaterial = MAT_TIEFE; r.setRenderTarget(this.sZiel); r.clear(); r.render(this.szene, this.schattenKam); if (this.sonnenKam) { const k = this.sonnenKam; k.layers.set(1); r.setRenderTarget(this.sonneD); r.clear(); r.render(this.szene, k); } this.szene.overrideMaterial = null; } else U.uSchattenAn.value = 0;
+    const r = this.r, n = this.nach, Z = this.zahlen, L = this.leiter; r.info.reset(); this.gpuStart(); if (this.sonnenKam) U.uSonneAn.value = L.ao ? 2 : 1; if (L.schatten) { this.vorSchatten?.(); this.schatten(L.schatten); U.uSchattenAn.value = L.schatten; this.szene.overrideMaterial = MAT_TIEFE; r.autoClear = false; MAT_TIEFE.colorWrite = false; r.setRenderTarget(this.sZiel); r.clear(false, true, false); r.render(this.szene, this.schattenKam); if (this.sonnenKam) { const k = this.sonnenKam; k.layers.set(1); r.setRenderTarget(this.sonneD); r.clear(false, true, false); r.render(this.szene, k); } this.szene.overrideMaterial = null; r.autoClear = true; MAT_TIEFE.colorWrite = true; } else U.uSchattenAn.value = 0;
     const T = n.ziel, W = innerWidth, H = innerHeight; Z.jeAnsicht = []; T.scissorTest = true; r.setClearColor(0, 1); T.viewport.set(0, 0, n.w, n.h); T.scissor.set(0, 0, n.w, n.h); r.setRenderTarget(T); r.clear();
-    for (const a of ansichten) { const x = Math.round(a.x / W * n.w), y = Math.round((1 - (a.y + a.h) / H) * n.h), w = Math.round(a.w / W * n.w), h = Math.round(a.h / H * n.h); T.viewport.set(x, y, w, h); T.scissor.set(x, y, w, h); a.vor?.(); this.vorigesBild(a.kam, [x / n.w, y / n.h, w / n.w, h / n.h], L); const c = r.info.render.calls, t = r.info.render.triangles; r.setRenderTarget(T); r.render(this.szene, a.kam); Z.jeAnsicht.push([r.info.render.calls - c, r.info.render.triangles - t]); a.nach?.(); }
+    for (const a of ansichten) { const x = Math.round(a.x / W * n.w), y = Math.round((1 - (a.y + a.h) / H) * n.h), w = Math.round(a.w / W * n.w), h = Math.round(a.h / H * n.h); T.viewport.set(x, y, w, h); T.scissor.set(x, y, w, h); a.vor?.(); this.vorigesBild(a.kam, [x / n.w, y / n.h, w / n.w, h / n.h], L); const c = r.info.render.calls, t = r.info.render.triangles; r.setRenderTarget(T); if (this.vorSzene) { r.render(this.vorSzene, a.kam); r.autoClear = false; } r.render(this.szene, a.kam); r.autoClear = true; Z.jeAnsicht.push([r.info.render.calls - c, r.info.render.triangles - t]); a.nach?.(); }
     n.teil.set(raster.sp, raster.ze); const K = []; for (let z = 0; z < raster.ze; z++) for (let s = 0; s < raster.sp; s++) { const a = ansichten.find(q => Math.round(q.x / W * raster.sp) === s && raster.ze - 1 - Math.round(q.y / H * raster.ze) === z); K.push((a || ansichten[0]).kam); } n.zeichne(L, K, stimmung); Z.rufe = r.info.render.calls; Z.dreiecke = r.info.render.triangles;
-    U.uSpiegel.value = 0; for (const [k, M] of this.vorM ||= new Map()) M.gilt = ansichten.some(a => a.kam === k) && n.vorGut;
+    U.uSpiegel.value = 0; for (const [k, M] of this.vorM ||= new Map()) M.gilt = ansichten.some(a => a.kam === k) && n.vorGut; this.gpuEnde();
   }
   /* Spiegelungen brauchen Lage und Bildteil derselben Ansicht aus dem Bild davor; nach Sprüngen (Neustart, neue Teilung) setzen sie ein Bild aus */
   vorigesBild(kam, teil, L) {
@@ -3965,7 +3977,7 @@ class Funkstille {
     if (this.S) return; const F = FARBEN[this.e.farbenblind ? 'farbenblind' : 'normal'], w = ['gewehr', 'schrot', 'scharf', 'mp']; if (art === 'haupt') { this.buehne.besetze([0, 1, 2, 3].map(i => ({ figur: FIGUREN[i].id, farbe: F.spieler[i], waffe: w[i], x: [-0.75, -1.85, -2.9, -4.0][i], z: [-0.7, 0.35, -0.35, 0.5][i], yaw: [-0.30, -0.05, 0.14, 0.32][i] }))); this.buehne.kam = [-1.0, 1.42, -6.6]; this.buehne.blick = [-1.0, 1.12, 0]; this.buehne.fov = 31; }
     else { this.buehne.besetze(this.plaetze.map((p, i) => p.art === 'frei' || p.art === 'offen' || p.art === 'online' && this.netz.gastgeber && !p.gast ? null : { figur: p.figur, farbe: this.mitTeams ? F.team[p.team ?? i % 2] : F.spieler[i], waffe: w[i], x: 2.13 - i * 1.42, z: 0, yaw: 0.12 * (i - 1.5) })); this.buehne.kam = [0, 1.2, -7.4]; this.buehne.blick = [0, 0.62, 0]; this.buehne.fov = 24.5; }
   }
-  insMenue(schirm = 'haupt') { this.ladeNr = (this.ladeNr || 0) + 1; this.imMenue = false; if (this.S && schirm !== 'haupt') this.netz.zurueckInDieLobby(); this.beendeRunde(); this.ein.freigeben(); this.ein.aktiv = false; this.zustand = 'menue'; this.d.szene.clear(); this.d.szene.add(this.buehne.gruppe); this.buehne.setze(this.d.r); this.d.sonnenKam = null; this.d.vorSchatten = null; this.d.richteSchatten([-9, 0, -9, 9, 5, 5], [-0.6, 1, -0.8]); this.ton.setzeOhren([]); this.ton.stoppeOrt(); this.ton.ducke(false); this.ton.spieleMusik('menue'); this.ansichten = null; this.groesse(); this.ui[schirm](); }
+  insMenue(schirm = 'haupt') { this.ladeNr = (this.ladeNr || 0) + 1; this.imMenue = false; if (this.S && schirm !== 'haupt') this.netz.zurueckInDieLobby(); this.beendeRunde(); this.ein.freigeben(); this.ein.aktiv = false; this.zustand = 'menue'; this.d.szene.clear(); this.d.szene.add(this.buehne.gruppe); this.buehne.setze(this.d.r); this.d.sonnenKam = null; this.d.vorSzene = null; this.d.vorSchatten = null; this.d.richteSchatten([-9, 0, -9, 9, 5, 5], [-0.6, 1, -0.8]); this.ton.setzeOhren([]); this.ton.stoppeOrt(); this.ton.ducke(false); this.ton.spieleMusik('menue'); this.ansichten = null; this.groesse(); this.ui[schirm](); }
 
   schnell() { this.nurRunde = { plaetze: [{ art: 'maus', figur: this.e.plaetze.find(p => p.art === 'maus')?.figur || 'mb', team: 0 }, ...['m', 'j', 'kiff'].map((f, i) => ({ art: 'bot-mittel', figur: f, team: (i + 1) % 2 }))], runde: { ...this.e.runde, teams: false } }; this.starteRunde(true); }
   async starteRunde(schnell) {
@@ -3995,12 +4007,14 @@ class Funkstille {
   }
   baueRunde(R, T, wert, kunde) {
     this.beendeRunde(); this.koepfe = T.map(t => this.buehne.portraet(this.d.r, t.figur)); const { K, netz } = ladeKarte(R.karte);
-    const S = this.S = new Spiel({ K, netz, modus: R.modus, set: R.set, eigene: R.eigene, gold: R.gold, medikit: R.medikit, heilung: R.heilung, limit: R.limits?.[R.modus], zeit: R.zeit, teams: R.teams, start: wert, teilnehmer: T, kunde }); this.runde = R; S.spieler.forEach((p, i) => { p.lokal = T[i].lokal; }); const s = this.d.szene; s.clear(); s.add(this.anlage.szene); this.anlage.setzeStimmung(); this.d.richteSchatten(K.innen, K.stimmung.sonne); this.d.sonnenKam = this.anlage.sonnenKam; this.d.vorSchatten = () => { for (const f of this.figuren || []) f.detail(false); };
+    const S = this.S = new Spiel({ K, netz, modus: R.modus, set: R.set, eigene: R.eigene, gold: R.gold, medikit: R.medikit, heilung: R.heilung, limit: R.limits?.[R.modus], zeit: R.zeit, teams: R.teams, start: wert, teilnehmer: T, kunde }); this.runde = R; S.spieler.forEach((p, i) => { p.lokal = T[i].lokal; }); const s = this.d.szene; s.clear(); s.add(this.anlage.szene); this.anlage.setzeStimmung(); this.d.richteSchatten(K.innen, K.stimmung.sonne); this.d.sonnenKam = this.anlage.sonnenKam; this.d.vorSzene = this.anlage.vorSzene; this.d.vorSchatten = () => { for (const f of this.figuren || []) f.detail(false); };
     this.figuren = S.spieler.map(p => { const f = neueFigur(p.figur, this.farbe(p)); s.add(f.gruppe); f.licht.uRand.value.set(0.05, 0.055, 0.06); f.totZeit = 0; return f; }); this.effekte ??= new Effekte(s); for (const o of [this.effekte.netz, this.effekte.dNetz, this.effekte.hNetz]) s.add(o); this.effekte.setzeKarte(this.anlage); this.gegen ??= new Gegenstaende(s); this.gegen.szene = s; this.gegen.leere(); s.add(this.gegen.ringe); for (const o of this.gegen.vorrat) s.add(o);
     const mens = S.spieler.filter(p => p.lokal), sicht = mens.length ? mens : [S.spieler[0]]; this.ein.setze(mens.map(p => { const a = T[p.nr].art; return a === 'maus' ? { art: 'maus' } : a === 'tasten' ? { art: 'tasten' } : { art: 'pad', nr: +a.slice(4) }; })); this.menschen = mens; this.ansichten = sicht.map((p, i) => ({ p, i, kam: this.d.kameras[i], ego: new EgoWaffe(s, p.figur), stoss: 0, beben: 0, x: 0, y: 0, w: 1, h: 1, yaw: p.yaw, tan: 1 })); mens.forEach((p, i) => { this.ein.blick[i].yaw = p.yaw; }); this.groesse(); this.ui.baueSichten(this.ansichten); this.akku = 0; this.kernAlt = -1; const st = this.statistik; st.ich = mens[0] || null; st.meinName = saubererName(this.e.name); st.beginne(S);
   }
-  async vorwaermen() { const a = this.ansichten[0]; for (const w in WAFFEN) { a.ego.setze(w, false); } for (const p of this.S.spieler) this.figuren[p.nr].setzeWaffe(p.aktiv, false); this.effekte.explosion([0, 1, 0], 2); this.effekte.einschlag([0, 1, 0], 1, 1, 'stein', 'gewehr'); this.effekte.huelse([0, 1, 0], [1, 0, 0], 'mp'); this.anlage.alleZeigen = true; this.zeichneSpiel(0.016, 1); this.anlage.alleZeigen = false; this.effekte.setzeKarte(this.anlage); }
-  beginne() { this.imMenue = false; this.ui.zeige(null); this.zustand = 'spiel'; this.ein.aktiv = true; this.ein.fangFehlt = false; this.ein.unten.clear(); this.letzt = performance.now(); this.leinwand.focus({ preventScroll: true }); this.ton.spieleMusik(this.S.K.id); if (this.ton.bereit) { this.ton.setzeHall(this.S.K.klang); this.ton.setzeOrt(this.S.K.klang); } this.ton.ducke(false); const M = this.S.modus; this.ui.alleRuf(M.name, this.S.modusId === 'reserve' ? `${this.S.limit} Leben. Wer übrig bleibt, gewinnt.` : M.leiter ? `${this.S.jeStufe === 1 ? 'Jeder Abschuss bringt' : `Je ${this.S.jeStufe} Abschüsse bringen`} die nächste Waffe. Am Ende kommt der Dolch.` : `Gewinnt bei ${this.S.limit} ${M.einheit}${M.kern ? '. Hol dir den Kern.' : ''}`, 3.2); if (this.ein.braucheMaus() && !this.ein.gefangen && !this.ein.fangFehlt) { if (!this.test) { this.ein.fange(); this.fangHinweis(); } } this.stufenUhr = 0; this.zeiten.length = 0; }
+  async vorwaermen() { const a = this.ansichten[0]; for (const w in WAFFEN) { a.ego.setze(w, false); } for (const p of this.S.spieler) this.figuren[p.nr].setzeWaffe(p.aktiv, false); this.effekte.explosion([0, 1, 0], 2); this.effekte.einschlag([0, 1, 0], 1, 1, 'stein', 'gewehr'); this.effekte.huelse([0, 1, 0], [1, 0, 0], 'mp'); const lager = new THREE.Group(), nichts = new THREE.Matrix4().makeScale(0, 0, 0), dazu = g => { if (!g) return; const o = new THREE.Mesh(g, a.ego.mat); o.matrixAutoUpdate = false; o.matrixWorld.copy(nichts); o.frustumCulled = false; o.layers.enable(1); lager.add(o); };
+    for (const w in WAFFEN) { const g = waffenGeometrie(w); for (const k of ['koerper', 'magazin', 'verschluss', 'ganz']) dazu(g[k]); } for (const id of ['weste', 'medikit', 'munition', 'kern', 'granate', 'speer']) dazu(gegenstandGeo(id)); this.d.szene.add(lager);
+    this.anlage.alleZeigen = true; this.zeichneSpiel(0.016, 1); lager.removeFromParent(); this.anlage.alleZeigen = false; this.effekte.setzeKarte(this.anlage); }
+  beginne() { this.imMenue = false; this.ui.zeige(null); this.zustand = 'spiel'; this.ein.aktiv = true; this.ein.fangFehlt = false; this.ein.unten.clear(); this.letzt = performance.now(); this.leinwand.focus({ preventScroll: true }); this.ton.spieleMusik(this.S.K.id); if (this.ton.bereit) { this.ton.setzeHall(this.S.K.klang); this.ton.setzeOrt(this.S.K.klang); } this.ton.ducke(false); const M = this.S.modus; this.ui.alleRuf(M.name, this.S.modusId === 'reserve' ? `${this.S.limit} Leben. Wer übrig bleibt, gewinnt.` : M.leiter ? `${this.S.jeStufe === 1 ? 'Jeder Abschuss bringt' : `Je ${this.S.jeStufe} Abschüsse bringen`} die nächste Waffe. Am Ende kommt der Dolch.` : `Gewinnt bei ${this.S.limit} ${M.einheit}${M.kern ? '. Hol dir den Kern.' : ''}`, 3.2); if (this.ein.braucheMaus() && !this.ein.gefangen && !this.ein.fangFehlt) { if (!this.test) { this.ein.fange(); this.fangHinweis(); } } this.stufenUhr = 0; this.zeiten.length = 0; this.ruhe = 1; }
   pausiere(grund) { if (this.zustand !== 'spiel' || this.imMenue) return; if (this.netz.an) { this.imMenue = true; this.ein.aktiv = false; this.ein.freigeben(); this.ein.unten.clear(); this.ui.pause(grund); return; } this.zustand = 'pause'; this.ein.aktiv = false; this.ein.freigeben(); this.ein.unten.clear(); this.ton.ducke(true); this.ui.pause(grund); }
   /* Im Vollbild darf das Spiel Strg+W, Strg+T und Strg+N selbst behalten (Chrome, Edge). Braucht einen Klick als Auslöser */
   vollbild() {
@@ -4016,16 +4030,25 @@ class Funkstille {
     const W = innerWidth, H = innerHeight, n = this.ansichten?.length || 1; let sp = 1, ze = 1; if (n === 2) { const neben = this.e.teilung === 'neben' || this.e.teilung === 'auto' && W / H > 2.0; if (neben) sp = 2; else ze = 2; } else if (n > 2) { sp = ze = 2; } this.raster = { sp, ze }; this.ansichten?.forEach((a, i) => { a.w = W / sp; a.h = H / ze; a.x = (i % sp) * a.w; a.y = Math.floor(i / sp) * a.h; });
     const max = Math.sqrt(3.7e6 / (W * H)), px = Math.min(devicePixelRatio || 1, Math.max(1, max)); this.d.r.setSize(Math.round(W * px), Math.round(H * px), false); const g = px * this.d.leiter.aufl, r = v => Math.max(2, Math.round(v / 2) * 2); this.d.nach.groesse(r(W * g), r(H * g), this.d.leiter.proben || 0); if (this.ansichten && this.ui.sichten.length) this.ui.legeSichten(this.ansichten);
   }
-  stufeNeu() { const S = STUFEN[this.e.grafik]; this.stufe = S.leiter; this.setzeLeiter(); this.stufenUhr = 0; this.sperre = 20; this.grenze = 17.6; this.probe = null; }
-  setzeLeiter() { const S = STUFEN[this.e.grafik]; this.d.leiter = { ...LEITER[this.stufe] }; if (S.ao !== undefined) this.d.leiter.ao = S.ao; if (this.effekte) this.effekte.menge = this.d.leiter.partikel; if (this.bereit) this.groesse(); }
+  stufeNeu() { const S = STUFEN[this.e.grafik]; this.stufe = this.e.grafik === 'auto' ? klemme(Math.round(this.e.autoStufe), 1, LEITER.length - 2) : S.leiter; this.setzeLeiter(); this.stufenUhr = 0; this.sperre = 20; this.grenze = 17.6; this.probe = null; this.ruhe = 1; }
+  setzeLeiter() { const S = STUFEN[this.e.grafik]; this.d.leiter = { ...LEITER[this.stufe] }; if (S.ao !== undefined) this.d.leiter.ao = S.ao; if (this.effekte) this.effekte.menge = this.d.leiter.partikel; if (this.bereit) this.groesse(); if (this.e.grafik === 'auto') this.e.autoStufe = this.stufe; if (this.d.gpuZeiten) this.d.gpuZeiten.length = 0; this.ruhe = Math.max(this.ruhe || 0, 0.25); }
   /* Automatisch: senkt bei zu langer Bildzeit, hebt nach ruhiger Zeit vorsichtig wieder an */
   regleStufe(ms) {
-    if (this.e.grafik !== 'auto' || this.test) return; this.zeiten.push(ms); const n = this.zeiten.length, sum = this.zeiten.reduce((a, b) => a + b, 0); if (n < 50 && !(n >= 12 && sum > 1200)) return; const s = [...this.zeiten].sort((a, b) => a - b), mitte = s[n >> 1], oben = s[Math.floor(n * 0.84)]; this.zeiten.length = 0; this.stufenUhr += mitte * n / 1000;
+    if (this.e.grafik !== 'auto' || this.test) return; if (this.ruhe > 0) { this.ruhe -= ms / 1000; this.zeiten.length = 0; this.d.gpuZeiten.length = 0; return; }     // nach einem Wechsel und zu Beginn kurz abwarten
+    this.zeiten.push(ms); const n = this.zeiten.length, sum = this.zeiten.reduce((a, b) => a + b, 0); if (n < 50 && !(n >= 12 && sum > 1200)) return; const s = [...this.zeiten].sort((a, b) => a - b), mitte = s[n >> 1], oben = s[Math.floor(n * 0.84)]; this.zeiten.length = 0; this.stufenUhr += mitte * n / 1000; const g = this.d.gpuZeiten; if (g.length >= 6) { this.regleNachGpu(mitte, oben, [...g].sort((a, b) => a - b)[Math.floor(g.length * 0.7)]); return; }
     const G = this.grenze ||= 17.6, V = this.probe;
     /* Bringt Absenken dreimal nichts, begrenzt der Bildschirm (z. B. 50 Hz) oder der Prozessor: Stufe zurückgeben, Grenze anpassen */
     if (V && this.stufe - V.stufe >= 3) { this.probe = null; if (mitte > V.ms * 0.95) { this.grenze = mitte * 1.06; this.stufe = V.stufe; this.setzeLeiter(); this.stufenUhr = 0; return; } }
     // deutlich zu langsam: gleich mehrere Stufen auf einmal
-    if (mitte > G || oben > G * 1.2) { if (!this.probe && this.stufe < LEITER.length - 3) this.probe = { stufe: this.stufe, ms: mitte }; if (this.stufe < LEITER.length - 1) { if (this.gehoben) this.sperre = Math.min(240, this.sperre * 2); this.gehoben = false; this.stufe = Math.min(LEITER.length - 1, this.stufe + (mitte > G * 2.4 ? 3 : mitte > G * 1.5 ? 2 : 1)); this.setzeLeiter(); this.stufenUhr = 0; } } else if (this.stufe > 0 && this.stufenUhr > this.sperre) { this.stufe--; this.gehoben = true; this.setzeLeiter(); this.stufenUhr = 0; } else if (this.stufenUhr > 8) this.gehoben = false;
+    if (mitte > G || oben > G * 1.2) { if (!this.probe && this.stufe < LEITER.length - 3) this.probe = { stufe: this.stufe, ms: mitte }; if (this.stufe < LEITER.length - 1) { if (this.gehoben) this.sperre = Math.min(240, this.sperre * 2); this.gehoben = false; this.stufe = Math.min(LEITER.length - 1, this.stufe + (mitte > G * 2.4 ? 3 : mitte > G * 1.5 ? 2 : 1)); this.setzeLeiter(); this.stufenUhr = 0; } } else if (this.stufe > 1 && this.stufenUhr > this.sperre) { this.stufe--; this.gehoben = true; this.setzeLeiter(); this.stufenUhr = 0; } else if (this.stufenUhr > 8) this.gehoben = false;
+  }
+
+  /* Mit gemessener Grafikzeit: gezielt auf die passende Stufe springen. Höher geht es nur, wenn die Reserve nach Rechnung reicht, damit das Bild nicht pendelt */
+  regleNachGpu(mitte, oben, gpu) {
+    const L = LEITER, s = this.stufe, erwarte = i => gpu * L[i].last / L[s].last, geh = (i, hoch) => { this.gehoben = hoch; this.stufe = i; this.setzeLeiter(); this.stufenUhr = 0; };
+    if ((mitte > 17.6 || oben > 21) && gpu > 10) { let i = s; while (i < L.length - 1 && (i === s || erwarte(i) > 13.8)) i++; if (i > s) { if (this.gehoben) this.sperre = Math.min(240, this.sperre * 2); geh(i, false); } return; }     // sonst bremst nicht die Grafik, also bringt Absenken nichts
+    if (s > 0 && this.stufenUhr > (this.gehoben === false ? this.sperre : 3) && erwarte(s - 1) < (s === 1 ? 9 : 11.5)) { geh(s - 1, true); return; }
+    if (this.stufenUhr > 60 && this.gehoben) this.sperre = 20;
   }
 
   /* ----------------------------------------------------------------- Bildschleife */
@@ -4108,7 +4131,7 @@ class Funkstille {
   zeigeErgebnis() { this.imMenue = false; this.zustand = 'ergebnis'; this.ein.aktiv = false; this.ein.freigeben(); this.ton.ducke(true); this.ui.ergebnis(this.S); }
 
   async figurHinzu(datei, name, drehung) { const id = 'eigen' + (this.eigenNr = (this.eigenNr || 0) + 1), def = { id, name, beruf: 'Eigenes Modell', quelle: 'datei', groesse: 1.8, drehung, teamfarbe: true, animationen: ANIM_NAMEN }; try { const v = await ladeGlb(datei, def); GLB_VORLAGEN.set(id, v); FIGUREN.push(def); const p = this.plaetze[0]; p.figur = id; return { ok: true, id, text: `${name} ist dabei (${Math.round(v.dreiecke).toLocaleString('de-DE')} Dreiecke) und steht auf Platz 1.${v.fehlt.length ? ` Diese Bewegungen fehlen und werden ersetzt: ${v.fehlt.join(', ')}.` : ''}` }; } catch (f) { const t = f instanceof GlbFehler ? f.message : 'Die Datei lässt sich nicht verarbeiten.'; if (!(f instanceof GlbFehler)) console.warn(f); return { ok: false, text: `${t} Es bleibt bei der Standardfigur.` }; } }
-  fpsAnzeige(ms, cpu) { const M = this.messung ||= { n: 0, s: 0, c: 0, max: 0 }; M.n++; M.s += ms; M.c += cpu; M.max = Math.max(M.max, ms); if (M.s < 500) return; if (this.e.fps) { const Z = this.d.zahlen, a = Z.jeAnsicht; $('#fps').textContent = `${(1000 / (M.s / M.n)).toFixed(0)} FPS   ${(M.s / M.n).toFixed(1)} ms (max ${M.max.toFixed(0)})\nRechenzeit ${(M.c / M.n).toFixed(1)} ms\nAufrufe ${Z.rufe}, je Ansicht ${a.map(x => x[0]).join('/')}\nDreiecke je Ansicht ${a.map(x => Math.round(x[1] / 1000) + 'k').join('/')}\n${this.d.nach.w}×${this.d.nach.h}, Stufe ${STUFEN[this.e.grafik].name}${this.e.grafik === 'auto' ? ' ' + (this.stufe + 1) + '/' + LEITER.length : ''}${this.netz.an ? `\nLaufzeit ${this.netz.ping} ms` : ''}`; } this.messung = null; }
+  fpsAnzeige(ms, cpu) { const M = this.messung ||= { n: 0, s: 0, c: 0, max: 0 }; M.n++; M.s += ms; M.c += cpu; M.max = Math.max(M.max, ms); if (M.s < 500) return; if (this.e.fps) { const Z = this.d.zahlen, a = Z.jeAnsicht; $('#fps').textContent = `${(1000 / (M.s / M.n)).toFixed(0)} FPS   ${(M.s / M.n).toFixed(1)} ms (max ${M.max.toFixed(0)})\nRechenzeit ${(M.c / M.n).toFixed(1)} ms${this.d.gpuMs ? `, Grafik ${this.d.gpuMs.toFixed(1)} ms` : ''}\nAufrufe ${Z.rufe}, je Ansicht ${a.map(x => x[0]).join('/')}\nDreiecke je Ansicht ${a.map(x => Math.round(x[1] / 1000) + 'k').join('/')}\n${this.d.nach.w}×${this.d.nach.h}, Stufe ${STUFEN[this.e.grafik].name}${this.e.grafik === 'auto' ? ' ' + (this.stufe + 1) + '/' + LEITER.length : ''}${this.netz.an ? `\nLaufzeit ${this.netz.ping} ms` : ''}`; } this.messung = null; }
 }
 
 /* ============================================================================

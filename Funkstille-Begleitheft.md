@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 1.8)
+# Funkstille: Begleitheft (Fassung 2.9)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -16,9 +16,71 @@
 | Fernzünder | F | P | B / Kreis |
 | Taschenlampe | T | O | Steuerkreuz hoch |
 | Leise gehen | Umschalt links | , | linken Stick drücken |
+| Ducken | C halten | Umschalt rechts halten | rechten Stick drücken (an und aus) |
+| Waffe wegwerfen | Q | ß | Steuerkreuz runter |
 | Pause | Esc | Esc | Start |
 
 Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Wespen führst du beidhändig, dann ohne Zielmodus.
+
+### Grafik seit Fassung 2.3
+
+- **Sonne:** Schatten von Gebäuden, Pflanzen, Geländern und Figuren haben klare Kanten. Lichtbahnen folgen den echten Öffnungen.
+- **Oberflächen:** feine Körnung aus der Nähe, Schmutz am Wandfuß, glattere Kanten.
+- **Figuren, Hände, Waffen:** dunklere Falten, Haut und Stoff reagieren unterschiedlich auf Licht.
+- **Effekte:** Staub beim Laufen auf Sand und beim Landen, mehr Splitter, Hitzeflimmern auf dem Dünenhof.
+- **Einstellung:** „Hoch“ zeigt alles und braucht eine kräftige Grafikkarte. „Niedrig“ behält die Sonnenschatten, aber härter und ohne Lichtbahnen.
+- **„Automatisch“ seit Fassung 2.9:** startet auf Stufe 3 von 9 statt ganz oben, misst in Chrome und Edge die Rechenzeit der Grafikkarte, springt gezielt auf die passende Stufe und merkt sie sich für das nächste Mal. Andere Browser tasten sich wie bisher heran.
+
+### Vierte Karte: Dünenhof
+
+- **Einschalten:** Auf der Seite „Wo und wie?“ ganz unten **Dünenhof** anklicken. Alle Modi laufen dort.
+- **Größe:** 52 × 36 Meter, gut 1,5-mal die Fläche der anderen Karten. Dafür liegen mehr Waffen, Munition und Westen herum, und es gibt 16 statt 10 Startplätze.
+- **Unten:** Marktplatz mit Brunnen und Ständen in der Mitte, gepflasterte Straßen nach Westen und Osten, Gassen außen herum, vier begehbare Häuser und im Süden eine Oase mit flachem Wasser.
+- **Oben:** Über vier Treppen kommst du auf die Dächer. Stege und der Bogengang verbinden alle vier Häuser. Auf dem Funkhaus steht eine Dachstube mit Weste.
+- **Gut zu wissen:** Durch Sonnensegel kann man schießen, aber nicht hindurchsehen. Mauern, Kisten, Fässer, Sandsäcke und Wagen halten Kugeln auf. Bei „Stromausfall“ wird es auch hier schlagartig Nacht.
+
+### Gun Game
+
+- **Einschalten:** Auf der Seite „Wo und wie?“ den Modus **Gun Game** wählen.
+- **Ablauf:** Alle beginnen mit der schwächsten Waffe. Nach zwei Abschüssen damit bekommst du sofort die nächste, voll geladen. Wer am Ende zwei Dolch-Abschüsse schafft, gewinnt.
+- **Reihenfolge:** Pistole, Schallgedämpfte Pistole, Maschinenpistole, Sturmgewehr, Wurfmesser, Schrotflinte, Scharfschützengewehr, Granatwerfer, Mine, Harpune, Golden Gun, Dolch.
+- **Es zählt nur die aktuelle Waffe:** Trifft noch eine alte Granate oder Mine, bringt das keine Stufe.
+- **Dolch:** Schießen-Taste sticht zu. Reichweite etwa zwei Meter, ein Stich genügt, auch durch die Weste. Du läufst damit etwas schneller.
+- **Munition** geht nie aus, Waffen liegen keine herum, Westen schon. Wirst du ausgeschaltet, behältst du deine Stufe.
+- **Einstellbar:** 1 bis 5 Abschüsse je Waffe. Ein Zeitlimit gibt es nicht, oben läuft die gespielte Zeit. Mit zwei Abschüssen je Waffe dauerten Runden mit vier Bots 4 bis 9 Minuten.
+- **Teams:** Es zählt der Beste im Team.
+
+Werte zum Ändern stehen oben in der Datei: `LEITER_WAFFEN` (Reihenfolge) und `WAFFEN.dolch`.
+
+### Ducken
+
+- **C halten:** Du kniest, solange du die Taste hältst. Loslassen: Du stehst wieder auf, sobald über dir Platz ist.
+- **Vorteile:** kleinere Trefferfläche, leise Schritte und etwa ein Fünftel weniger Streuung. Dafür läufst du langsamer (2,4 statt 6 Meter pro Sekunde).
+- **Bots** ducken sich im Gefecht auf Abstand ab und zu, schwere öfter als leichte.
+- **Nicht auf STRG legen:** STRG + W schließt im Browser den Tab. Wer es trotzdem tut, wird vom Browser vorher gefragt.
+- Selbst geladene Figuren werden beim Ducken nur gestaucht, weil ihnen die Bewegung fehlt.
+
+### Waffe wegwerfen
+
+- **Q** wirft die Waffe in der Hand gut anderthalb Meter nach vorn. Sie liegt dort mit ihrer Munition, jeder kann sie nehmen. Nach 20 Sekunden verschwindet sie, die Golden Gun bleibt liegen.
+- **Bleiben bei dir:** die Pistole und die Startwaffe des Sets, im Gun Game jede Waffe. Trägst du zwei Maschinenpistolen, fliegt nur eine.
+
+### Automatische Heilung
+
+- **Einschalten:** Aufstellung → „Weiter zur Runde“ → Häkchen „Automatische Heilung“. Zu Beginn ist es aus, deine Wahl wird gespeichert. Online entscheidet der Gastgeber.
+- **Wirkung:** 1 HP pro Sekunde für alle, auch Bots und auch mitten im Gefecht, bis höchstens 100. Lässt sich mit dem Medikit kombinieren. Im Modus Volltreffer gibt es sie nicht.
+
+Werte zum Ändern stehen oben in der Datei: `KOERPER.hocke…` und `KOERPER.hocken` (Ducken), `FUNDSTUECKE.wurfweite` und `FUNDSTUECKE.heilung`.
+
+### Medikit
+
+- **Einschalten:** Aufstellung → „Weiter zur Runde“ → Häkchen „Medikit“. Zu Beginn ist es aus, deine Wahl wird gespeichert. Online entscheidet der Gastgeber.
+- **Wirkung:** plus 50 HP, nie über 100. Bei voller Energie bleibt es liegen.
+- **Fundorte:** feste Plätze auf jeder Karte, drei Stück, auf dem Dünenhof vier. Zu erkennen am weißen Koffer mit grünem Kreuz und grünem Ring. Nach dem Aufheben liegt es 25 Sekunden später wieder da.
+- **Bots** holen sich Medikits, wenn sie angeschlagen sind.
+- **Modus Volltreffer:** Dort gibt es keine, weil ohnehin jeder Treffer genügt. Im Gun Game gibt es sie.
+
+Werte zum Ändern stehen oben in der Datei: `FUNDSTUECKE.medikit` (Sekunden), `FUNDSTUECKE.medikitWert` (Heilung) und `MEDIKIT` (Anzahl, Abstände).
 
 ### Golden Gun
 
@@ -30,6 +92,20 @@ Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntaste
 - **Modus Volltreffer:** Dort erscheint sie nicht, weil ohnehin jeder Treffer genügt.
 
 Werte zum Ändern stehen oben in der Datei unter `WAFFEN.gold` und `GOLD`.
+
+### Statistik
+
+- **Öffnen:** Hauptmenü → „Statistik“, oder nach einer Runde auf der Ergebnisseite. Ein Klick auf einen Namen zeigt mehr.
+- **Übersicht:** Runden, Siege, Kills, Tode, K/D (Kills geteilt durch Tode), Trefferquote.
+- **Je Spieler zusätzlich:** Spielzeit, Kills an Menschen, Kopftreffer-Kills, beste Serie, Kills je Waffe, Siege je Modus, wen du am häufigsten erwischt hast und wer dich.
+- **Wer gezählt wird:** alle Menschen, keine Bots. Online zählt der eingetragene Name. Der erste Spieler am Gerät bekommt diesen Namen auch bei Runden ohne Internet. Weitere Spieler am selben Gerät laufen unter dem Namen ihrer Figur.
+- **Was zählt:** nur Runden, die bis zum Ergebnis laufen. Kills an Bots zählen mit.
+- **Wo die Zahlen liegen:** nur im Browser auf diesem Gerät. Online führt jedes Gerät die Runden, an denen es beteiligt war. Browserdaten löschen, ein anderer Browser oder eine andere Webadresse bedeuten eine leere Statistik.
+- **Löschen:** einzeln oder ganz, jeweils mit Nachfrage.
+
+### Punkteleiste
+
+Oben stehen die Köpfe der Spieler mit ihren Punkten, der Führende zuerst. Der Strich darunter hat die Spielerfarbe, dein eigenes Kästchen ist umrahmt. In Teamrunden stehen beide Köpfe eines Teams zusammen. Die Köpfe werden aus den 3D-Figuren gerechnet, auch bei selbst geladenen Figuren. Mit der Einstellung für Farbschwäche kommen die Symbole zusätzlich dazu.
 
 ### Schießen durch Glas
 
@@ -77,7 +153,7 @@ Alle brauchen **dieselbe Datei** `Funkstille.html`. Schick sie deinen Mitspieler
 | Figur | Aussehen |
 |---|---|
 | Mr. MB | Kopf, Kappe, triTeam-Trikot und Hose aus deinem ersten 3D-Modell, Beine ab dem Knie und Schuhe aus `Körper_MB` |
-| Mr. M | aus deinem Modell `Körper_Mr._M`: Stirnband, Headset, Tanktop, Jeans. Das Modell hatte keine Farben, sie sind von Hand aufgemalt. Anhänger und Zierschnalle sind entfernt |
+| Mr. M | aus deinem Modell `Körper_Mr._M_new`: Unterhemd, helle Hose mit Gürtel, Uhr, Halbschuhe. Farben und feine Struktur stammen aus der Datei |
 | Mr. J | kleiner als die anderen, gelbe Radmütze, kurzer dunkler Vollbart, blaues Radtrikot |
 | Mr. Kiff | rundes, glatt rasiertes Gesicht, graublaue Augen, bunte Weste, Strickmütze, Sonnenbrille auf der Stirn, Jeans |
 
@@ -109,6 +185,51 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 - Die Armbinde in Spielerfarbe tragen nur die vier eingebauten Figuren.
 
 ## 4. Testergebnisse
+
+**Mit Fassung 2.9 (Tempo) gelaufen:** 24 Bot-Runden ohne Bild auf allen Karten und in allen Modi mit genau denselben Ergebnissen wie in 2.8, je eine ganze Runde mit Bild auf allen vier Karten, 6 Revanchen ohne wachsenden Speicher, Kartenwechsel, geteilter Bildschirm zu viert, Menü, die Stufen Niedrig, Mittel und Hoch, 16 Bildvergleiche mit 2.8 und die Automatik mit vorgegebenen und mit gemessenen Zeiten. Alles bestanden, Konsole ohne Fehler. **Nicht wiederholt:** Online-Ablauf (dort ist nur die Fassungsnummer neu), Bedienung, Trefferrückmeldung, Statistik, Start per Doppelklick.
+
+**Was schneller wurde:** Die feste Anlage wird erst nur als Tiefe gezeichnet, verdeckte Flächen kosten danach fast nichts mehr. Sonnenschatten rechnen nur am Schattenrand voll, Spiegelungen nur dort, wo man sie sieht. „Hoch“ glättet Kanten mit 2 statt 4 Proben. Waffen und Fundstücke werden vor der Runde geladen statt beim ersten Auftauchen.
+
+Bildzeit ohne Grafikkarte, 960 × 540, volle Grafik ohne Mehrfachproben, Mittel aus vier Blickpunkten, 2.8 gegen 2.9: Gezeitenwerk 819 gegen 508 ms, Gewächshaus 938 gegen 661, Archiv 649 gegen 414, Dünenhof 711 gegen 452. Auf „Hoch“ mit Kantenproben, Mittel aus drei Blickpunkten: 1382 gegen 1075, 1837 gegen 1526, 1114 gegen 967 und 1106 gegen 988 ms. Diese Werte sagen nichts über FPS auf einer echten Grafikkarte.
+
+**Mit Fassung 2.8 (Ducken, Wegwerfen, Heilung) gelaufen:** 31 neue Regelprüfungen, darunter 96 Bot-Runden auf allen Karten und in allen Modi und 600 Würfe an zufälligen Stellen; 19 Prüfungen zu Tasten, Menü, Kamera und Online-Runde; dazu Regeln, Kollision, Glas, Golden Gun und Gun Game (112), Medikit (22 und 11), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Start per Doppelklick, Online-Ablauf (23), je eine ganze Runde mit Bild auf allen vier Karten und 8 Revanchen ohne wachsenden Speicher. Alles bestanden, Konsole leer. Nicht geprüft: Ducken und Wegwerfen mit echtem Gamepad.
+
+**Mit Fassung 2.7 (Grafik) gelaufen:** Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit (22 Regelprüfungen und 11 im Browser), Regeln, Kollision, Glas, Golden Gun und Gun Game (112), Start per Doppelklick, Online-Ablauf (23), je 40 Blickpunkte pro Karte ohne fehlende Bauteile, je eine ganze Runde mit Bild auf allen vier Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Splitscreen zu viert wurde als Bild geprüft, nicht als ganze Runde.
+
+**Was sich geändert hat:**
+
+- **Hände und Waffen:** Fingernägel, Knöchel und Hautstruktur; Kratzer, Fingerabdrücke und abgewetzte Kanten am Metall.
+- **Oberflächen:** Bilder mit 1024 statt 512 Punkten Kantenlänge, Fugen und Risse mit sichtbarer Tiefe, abgestoßene Kanten, Schmutzfahnen an Wänden.
+- **Spiegelungen:** nasser Boden, Pfützen, Fenster, Wasser und glattes Metall spiegeln, was gerade im Bild ist. Was außerhalb des Bildes liegt, kommt aus einem festen Umgebungsbild ohne Figuren.
+- **Leben:** Wäsche, Markisen, Fahne und Banner bewegen sich im Wind, dazu Vögel, Falter, fallende Blätter, Papier, Steine und Grasbüschel. Alles ohne Einfluss auf Laufen, Schießen und Bots.
+
+Bildzeit hier ohne Grafikkarte, 1280 × 720, alt gegen neu: volle Stufe Gezeitenwerk 760 gegen 1131 ms, Dünenhof 845 gegen 985, Gewächshaus 1152 gegen 1704, Archiv 818 gegen 1181. Auf „Niedrig“ 177 gegen 174, 194 gegen 210, 218 gegen 232 und 199 gegen 210 ms. Danach wurden nur noch die Spiegelungen geglättet, die Zeiten sind nicht neu gemessen. Diese Werte sagen nichts über FPS auf einer echten Grafikkarte. Spiegelungen und Tiefe schaltet die Automatik seit 2.9 ab der fünften Stufe ab.
+
+**Mit Fassung 2.6 (Medikit, Köpfe in der Ergebnistabelle) gelaufen:** 22 neue Regelprüfungen zum Medikit, darunter 96 Bot-Runden auf allen Karten und in allen Modi, 11 Prüfungen zu Menüschalter, Aufheben, Ergebnistabelle und Online-Runde, dazu Regeln, Kollision, Glas, Golden Gun und Gun Game (112), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Start per Doppelklick, Online-Ablauf (23) und je eine ganze Runde mit Bild und Medikits auf allen vier Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Nicht wiederholt: Bildzeit.
+
+**Mit Fassung 2.5 (Mr. M aus der neuen Datei) gelaufen:** Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Start per Doppelklick, Online-Ablauf (23) und vier ganze Runden mit Bild (Gezeitenwerk und Dünenhof). Alles bestanden, Konsole leer. Nicht wiederholt: Regeln, Gewächshaus 9, Archivschacht, Revanchen, Bildzeit.
+
+Mr. M ist neu und nur aus „Körper_Mr._M_new.glb“ gebaut. Aus 670.140 Dreiecken wurden 30.324 (weit entfernt 4.092), aus 30 MB wurden 4,1 MB. Geändert gegenüber der Datei: Hände aus dem Spiel, Beine und Schultern gerade gestellt, helle Stoffe und Haut am Körper etwas abgedunkelt, damit sie in der Wüstensonne nicht überstrahlen.
+
+**Mit Fassung 2.4 (voriger Mr. M) gelaufen:** Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Start per Doppelklick, Online-Ablauf (23) und fünf ganze Runden mit Bild auf dem Dünenhof. Alles bestanden, Konsole leer. Regeln, Karten und die übrigen Runden wurden nicht wiederholt, weil daran nichts geändert wurde.
+
+Der Mr. M aus Fassung 2.4 kam aus „Körper_Mr._M.glb“: 30.324 statt 16.544 Dreiecke, dazu ein Bild mit der feinen Struktur der Vorlage (950.864 Dreiecke). Farben sind aufgemalt, die Vorlage enthält keine. Die Hände gehören zum Spiel, damit sie Waffen halten können.
+
+**Mit Fassung 2.3 (Grafik) gelaufen:** Regeln, Kollision, Glas, Golden Gun und Gun Game (112), 20 ganze Runden mit Bild auf allen vier Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher, Statistik (19), Bedienung (38), Trefferrückmeldung (17), Punkteleiste (8), Golden Gun und Gun Game mit Bild (17), Figur laden (7 Fälle), Start per Doppelklick, Online-Ablauf (23), je 40 Blickpunkte pro Karte ohne fehlende Bauteile. Konsole leer, bis auf die bekannte strenge Speicherprüfung (Erklärung bei 1.6). Nach diesen Prüfungen wurden noch Helligkeit, Bogensteine und die Berechnung der Falten geändert. Danach liefen Bedienung, Punkteleiste, Trefferrückmeldung, Doppelklick und Online-Ablauf erneut, die 20 Runden, Statistik und Regeln nicht.
+
+Bildzeit hier ohne Grafikkarte, eine Ansicht (vor den letzten Helligkeitsänderungen): volle Stufe Gezeitenwerk 817 ms statt 255, Dünenhof 993 ms statt 334, also rund das Dreifache. Bei den alten Werten hatte die Automatik die Bildschärfe schon gesenkt, der Vergleich ist deshalb nur grob. Auf „Niedrig“: 171 und 244 ms. Diese Werte sagen nichts über FPS auf einer echten Grafikkarte.
+
+**Mit Fassung 2.2 (Dünenhof) gelaufen:** Regeln und Kollision auf allen vier Karten, Glas, Golden Gun und Gun Game (112 Prüfungen), 240 Bot-Runden ohne Bild (10 je Karte und Modus, alle beendet, niemand außerhalb), 20 ganze Runden mit Bild (vier Karten, fünf Modi ohne Gun Game), 8 Revanchen und Kartenwechsel ohne wachsenden Speicher, Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Start per Doppelklick, Online-Ablauf (23) und zwei Online-Runden mit vier Fenstern auf dem Dünenhof bei 60 und 120 ms je Weg. Alles bestanden, Konsole leer, bis auf die bekannte strenge Prüfung „10 Revanchen: Speicher bleibt gleich“ (Erklärung bei 1.6). Eine alte Online-Prüfung erwartete nach dem Figurenwechsel noch die falsche Figur; berichtigt und bestanden.
+
+Dünenhof im Einzelnen: 1.708 Wegpunkte, alle verbunden, alle Startplätze frei. Bots halten sich zu 92 % unten und zu 8 % oben auf. Eine Runde dauert etwas länger als auf den anderen Karten (rund 10 statt 11 bis 14 Abschüsse je Minute bei „Jeder gegen jeden“ mit vier Bots). Von 2.500 zufälligen Schusslinien endeten 24 vor der sichtbaren Fläche, meist im Streifschuss an Palmen und Wagen (Gezeitenwerk: 23).
+
+Nebenbei behoben: Beim Ausblenden verdeckter Bauteile konnten einzelne große Wände kurz fehlen. Auf dem Dünenhof zeigten 100 zufällige Blickpunkte danach keine sichtbare Lücke, auf den drei anderen Karten je 60 ebenfalls nicht.
+
+**Mit Fassung 2.1 (Statistik) gelaufen:** 19 neue Prüfungen zur Statistik (Zählung gegen eigene Mitschrift, Neuladen, Löschen, beschädigter und gesperrter Speicher, Online mit gleichen Zahlen auf beiden Geräten), Regeln (45), Gun Game (15 und 7), Bedienung (38), Trefferrückmeldung (17), Punkteleiste (8), Startprüfungen, Start per Doppelklick und Online-Ablauf (23). Alles bestanden, Konsole leer, bis auf die bekannte strenge Prüfung „10 Revanchen: Speicher bleibt gleich“ (Erklärung bei 1.6). Die 15 ganzen Runden mit Bild wurden nicht wiederholt.
+
+**Mit Fassung 2.0 (Gun Game) gelaufen:** 15 neue Regelprüfungen zum Gun Game samt 60 Bot-Runden bis zum Dolch, eine ganze Gun-Game-Runde mit Bild, eine Online-Runde, in der ein Gast durch alle zwölf Stufen steigt und gewinnt, 15 ganze Runden der fünf anderen Modi mit Bild, Regeln (45), Glas (11), Golden Gun (24), Bedienung (38), Trefferrückmeldung (17), Punkteleiste (8), Startprüfungen, Start per Doppelklick und Online-Ablauf (23). Alles bestanden, Konsole leer, bis auf die bekannte strenge Prüfung „10 Revanchen: Speicher bleibt gleich“ (Erklärung bei 1.6).
+
+**Mit Fassung 1.9 (Köpfe in der Punkteleiste) gelaufen:** 8 neue Prüfungen zur Leiste, Regeln (42), Bedienung (38), Trefferrückmeldung (17), Figuren laden, Startprüfungen, Start per Doppelklick und Online-Ablauf (23). Die richtigen Köpfe erscheinen auch beim Online-Gast. Das Bild der drei Karten ist in der ersten Runde und bei der Revanche unverändert gegenüber 1.8. Alles bestanden, Konsole leer, bis auf die bekannte strenge Prüfung „10 Revanchen: Speicher bleibt gleich“ (Erklärung bei 1.6). Die 15 ganzen Runden mit Darstellung wurden nicht wiederholt.
 
 **Mit Fassung 1.8 (Schüsse durch Glas) gelaufen:** Regeln (42), 11 neue Prüfungen zum Glas mit 8 Waffen an je 60 Schusslinien (59 bis 60 Treffer), Golden Gun samt 90 Bot-Runden, Bedienung (38), Trefferrückmeldung (17), Startprüfungen, Start per Doppelklick, Online-Ablauf (23) und Online-Treffer mit bis zu 150 ms je Weg. Alles bestanden, Konsole leer, bis auf die bekannte strenge Prüfung „10 Revanchen: Speicher bleibt gleich“ (Erklärung bei 1.6).
 
@@ -167,6 +288,8 @@ Gemessen wurde auch, wo ein Schuss trotz freier Sicht hängen bleibt. Gewächsha
 
 Die Spiellogik samt Bots braucht im Mittel unter 0,2 ms je Takt.
 
+Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwerk 255 ms mit einer Ansicht und 394 ms mit vier, Dünenhof 334 ms und 465 ms. Die neue Karte kostet also etwa ein Fünftel bis ein Drittel mehr Bildzeit.
+
 **Zeichenaufwand je Ansicht**, 42 Blickpunkte je Karte (Mittelwert der Reihe / 95 % darunter):
 
 | Karte | Aufrufe | Dreiecke |
@@ -174,11 +297,12 @@ Die Spiellogik samt Bots braucht im Mittel unter 0,2 ms je Takt.
 | Gezeitenwerk | 63 / 101 | 120.000 / 173.000 |
 | Gewächshaus 9 | 70 / 121 | 116.000 / 171.000 |
 | Archivschacht | 52 / 74 | 91.000 / 118.000 |
+| Dünenhof (Fassung 2.2) | 57 / 95 | 125.000 / 229.000 |
 
 ## 5. Prüfliste für dich
 
 1. Einstellungen → Grafik → Anzeige für FPS einschalten.
-2. Je Karte eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
+2. Je Karte (vor allem Dünenhof, die aufwendigste) eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
 3. Denselben Test mit fester Stufe „Hoch“.
 4. Echtes Gamepad: Belegung, Vibration bei Treffern, Zielhilfe, Abziehen und Wiederverbinden.
 5. Zu zweit an einer Tastatur: Manche Tastaturen melden viele gleichzeitige Tasten nicht. Notfalls Tasten umlegen.
