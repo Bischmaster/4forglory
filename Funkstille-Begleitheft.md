@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 2.9)
+# Funkstille: Begleitheft (Fassung 3.0)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -143,7 +143,7 @@ Alle brauchen **dieselbe Datei** `Funkstille.html`. Schick sie deinen Mitspieler
 - Höchstens vier Teilnehmer. Beim Gastgeber dürfen mehrere am selben Gerät spielen (geteilter Bildschirm), je Gastgerät einer.
 - Esc öffnet online nur das Menü. Das Spiel läuft weiter.
 - Geht ein Gast, übernimmt ein Bot. Wer später kommt, ist ab der nächsten Runde dabei.
-- Selbst geladene Figuren sehen die anderen als Mr. M. Die vier eingebauten sehen alle richtig.
+- Selbst geladene Figuren sehen die anderen als Mr. M. Die fünf eingebauten sehen alle richtig.
 - Der kostenlose Dienst PeerJS vermittelt nur den Kontakt. Danach sind eure Rechner in der Regel direkt verbunden und kennen gegenseitig ihre Internetadresse. Spielt also nur mit Leuten, die ihr kennt.
 - Kommt keine Verbindung zustande, blockiert meist ein Netz (Firma, Schule, manche Mobilfunknetze). Probiert ein anderes Netz oder tauscht den Gastgeber.
 - Eigener Vermittlungsserver: in der HTML-Datei nach `const NETZ` suchen und `server` ausfüllen, zum Beispiel `{ host: 'mein.server', port: 443, path: '/', secure: true }`.
@@ -156,6 +156,9 @@ Alle brauchen **dieselbe Datei** `Funkstille.html`. Schick sie deinen Mitspieler
 | Mr. M | aus deinem Modell `Körper_Mr._M_new`: Unterhemd, helle Hose mit Gürtel, Uhr, Halbschuhe. Farben und feine Struktur stammen aus der Datei |
 | Mr. J | kleiner als die anderen, gelbe Radmütze, kurzer dunkler Vollbart, blaues Radtrikot |
 | Mr. Kiff | rundes, glatt rasiertes Gesicht, graublaue Augen, bunte Weste, Strickmütze, Sonnenbrille auf der Stirn, Jeans |
+| Mattner | aus deinem Modell `Mattner.glb`: Brille, kurzer Bart, weißes Hemd, blaue Hose mit Gürtel, helle Turnschuhe |
+
+Es spielen weiterhin höchstens vier gleichzeitig, wähle also unter „Runde aufbauen“ oder im Online-Warteraum aus fünf. „Schnelles Gefecht“ lost deine drei Gegner jedes Mal neu aus den übrigen Figuren aus.
 
 Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecken nicht im Spiel. Die Armbinde zeigt die Spielerfarbe. Die Trefferfläche ist bei allen gleich, auch bei Mr. J.
 
@@ -182,9 +185,13 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 - **Ohne Animationen oder defekt:** Meldung und Standardfigur.
 - **Nicht unterstützt:** Draco, KTX2, Meshopt. Höchstens 120.000 Dreiecke, empfohlen unter 20.000.
 - Die Waffe hängt an einem Knochen mit „RightHand“ oder „Hand_R“ im Namen, sonst vor dem Körper.
-- Die Armbinde in Spielerfarbe tragen nur die vier eingebauten Figuren.
+- Die Armbinde in Spielerfarbe tragen nur die fünf eingebauten Figuren.
 
 ## 4. Testergebnisse
+
+**Mit Fassung 3.0 (Mattner) gelaufen:** 6 neue Prüfungen zu Auswahl, Schnellem Gefecht und einer Runde mit Mattner; 4 neue zur Wahl im Online-Warteraum mit zwei Fenstern; Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun und Gun Game (165), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen vier Karten mit zweimal Mattner. Alles bestanden. Dabei gefunden und behoben: Im Online-Warteraum standen zuerst nur vier Figuren zur Wahl. Die Bedienung lief vor dieser letzten Korrektur. Nicht fertig geworden (Zeitlimit): mehrere Revanchen hintereinander mit Speicherkontrolle und die Auswertung der Konsole nach den vier ganzen Runden. In den kürzeren Läufen mit Mattner war die Konsole leer. Nicht wiederholt: Bildzeit und die Browserprüfungen zu Medikit und Ducken. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
+
+Mattner im Einzelnen: aus 1.006.606 Dreiecken wurden 30.324 (weit entfernt 3.762), aus 34,7 MB wurden 3,8 MB. Die Spieldatei wächst dadurch auf 13,9 MB. Geändert gegenüber der Datei: Haltung und Kopf nach vorn gedreht, Hände aus dem Spiel, helle Stoffe etwas abgedunkelt.
 
 **Mit Fassung 2.9 (Tempo) gelaufen:** 24 Bot-Runden ohne Bild auf allen Karten und in allen Modi mit genau denselben Ergebnissen wie in 2.8, je eine ganze Runde mit Bild auf allen vier Karten, 6 Revanchen ohne wachsenden Speicher, Kartenwechsel, geteilter Bildschirm zu viert, Menü, die Stufen Niedrig, Mittel und Hoch, 16 Bildvergleiche mit 2.8 und die Automatik mit vorgegebenen und mit gemessenen Zeiten. Alles bestanden, Konsole ohne Fehler. **Nicht wiederholt:** Online-Ablauf (dort ist nur die Fassungsnummer neu), Bedienung, Trefferrückmeldung, Statistik, Start per Doppelklick.
 
@@ -321,7 +328,8 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 - **Dreiecke:** Mit Figuren in der Nähe liegen Gezeitenwerk und Gewächshaus zeitweise über dem Richtwert von 150.000.
 - **Ton:** Nur technisch geprüft (läuft, übersteuert nicht, Treffertöne heben sich messbar vom Schuss ab), nicht angehört.
 - **Vibration** ist nur mit einem nachgebildeten Gamepad geprüft. Manche Browser unterstützen sie nicht, dann passiert nichts.
-- **Mr. MB und Mr. M:** Aus nächster Nähe sieht man Übergänge an Handgelenken und Achseln.
+- **Mr. MB, Mr. M und Mattner:** Aus nächster Nähe sieht man Übergänge an Handgelenken und Achseln.
+- **Mattner:** Die waagrechte Naht am Oberschenkel, wie von einer kurzen Hose über einer langen, und der verwaschene Aufdruck am Kragen stammen aus der Modelldatei.
 - **Mr. J und Mr. Kiff** sind einfacher geformt als die beiden anderen, weil es für sie nur Fotos gibt.
 - **Gesichter:** Aus der Nähe stilisiert, Mimik gibt es nicht.
 - **Letzte Reserve** ist mit 6 Leben oft nach 1,5 bis 3 Minuten vorbei. Mehr Leben stellst du in der Runde ein.
