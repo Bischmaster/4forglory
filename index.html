@@ -67,7 +67,7 @@ h1, h2, h3 { font-family: var(--schmal); font-weight: 700; margin: 0; line-heigh
 .plaetze { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 0 24px 22px; } .platz { padding: 14px; display: grid; gap: 10px; align-content: start; border-top: 5px solid var(--farbe); } .platz.leer { opacity: .85; border-top-color: var(--linie); } .platz h3 { font-size: 22px; display: flex; justify-content: space-between; gap: 8px; } .platz small { color: var(--nebel); font: 400 14px/1.3 var(--text); }
 /* Runde */
 .runde { padding: 24px 32px; flex-direction: column; gap: 18px; overflow: auto; } .runde h2 { font-size: clamp(28px, 3vw, 42px); } .spalten { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; flex: 1; min-height: 0; }
-.karten { display: grid; gap: 8px; align-content: start; } .karte { display: grid; grid-template-columns: 132px 1fr; gap: 16px; text-align: left; padding: 7px 10px; width: 100%; background: var(--tafel); border: 1px solid var(--linie); border-radius: 4px; align-items: center; } .karte canvas { width: 132px; height: 88px; display: block; } .karte h3 { font-size: 23px; margin-bottom: 3px; } .karte p { margin: 0; color: var(--nebel); font-size: 14px; } .karte[aria-pressed=true] { border-color: var(--signal); box-shadow: inset 5px 0 0 var(--signal); }
+.karten { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; } .karte { display: grid; grid-template-columns: 1fr; gap: 6px; text-align: left; padding: 8px 10px; width: 100%; background: var(--tafel); border: 1px solid var(--linie); border-radius: 4px; align-items: center; } .karte canvas { width: 100%; height: 86px; display: block; object-fit: cover; } .karte h3 { font-size: 20px; margin-bottom: 2px; } .karte p { margin: 0; color: var(--nebel); font-size: 13px; line-height: 1.3; } .karte[aria-pressed=true] { border-color: var(--signal); box-shadow: inset 5px 0 0 var(--signal); }
 .regeln { padding: 18px; display: grid; gap: 14px; align-content: start; } .regeln p { margin: 0; color: var(--nebel); font-size: 15px; min-height: 3em; } .haekchen { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px 14px; } .haekchen label, .schalter { display: flex; gap: 10px; align-items: center; min-height: 34px; font-size: 16px; cursor: pointer; } input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--signal); margin: 0; flex: none; }
 /* Fenster: Einstellungen, Hilfe, Pause */
 .mitte { align-items: center; justify-content: center; padding: 20px; } .fenster { width: min(860px, 100%); max-height: 100%; overflow: auto; padding: 26px 30px; display: grid; gap: 18px; } .fenster.schmal { width: min(440px, 100%); } .fenster h2 { font-size: 34px; }
@@ -129,7 +129,7 @@ import { clone as klonSkelett } from 'three/addons/utils/SkeletonUtils.js';
    1 · TABELLEN – alle Spielwerte an einer Stelle
    Längen in Metern, Zeiten in Sekunden, Winkel in Grad, Leben in Punkten.
    ========================================================================== */
-const VERSION = '3.2';             // Online müssen alle dieselbe Fassung haben
+const VERSION = '3.5';             // Online müssen alle dieselbe Fassung haben
 const TAKT = 1 / 60;               // fester Logiktakt
 const MAX_NACHHOLEN = 5;           // höchstens so viele Logikschritte pro Bild
 const MAX_TEILNEHMER = 4;
@@ -143,7 +143,7 @@ const KOERPER = {                  // für alle Figuren gleich
 };
 // Trefferzonen: Höhe von/bis, halbe Breite, Schadensfaktor
 const ZONEN = [
-  { name: 'kopf',    y0: 1.50, y1: 1.84, halb: 0.15, faktor: 2.0 },
+  { name: 'kopf',    y0: 1.50, y1: 1.84, halb: 0.15, faktor: 2.8 },
   { name: 'koerper', y0: 0.84, y1: 1.50, halb: 0.27, faktor: 1.0 },
   { name: 'beine',   y0: 0.00, y1: 0.84, halb: 0.22, faktor: 0.7 },
 ];
@@ -185,11 +185,16 @@ const WAFFEN = {
   /* nur im Gun Game: typ nah = Stich auf kurze Entfernung, ein Stich genügt, damit läuft man etwas schneller */
   dolch: { name: 'Milan', art: 'Dolch', typ: 'nah', schaden: 9999, takt: 0.55, auto: false, magazin: 1, vorrat: null, vorratMax: null,
     laden: 0, streu: 0, streuZiel: 0, blute: 0, abfall: [90, 91, 1], reichweite: 2.1, dicke: 0.16, laut: 0, rueckstoss: 0.5, zoom: 1.05, wechsel: 0.3, tempofaktor: 1.14, bot: [0, 1.6, 0.9] },
+  /* stehen am Ende, damit die Zifferntasten 1 bis 0 ihre Waffen behalten; erreichbar über das Mausrad */
+  ak47: { name: 'AK-47', art: 'Sturmgewehr AK-47', typ: 'strahl', schaden: 21, takt: 0.10, auto: true, magazin: 30, vorrat: 90, vorratMax: 210,
+    laden: 2.4, streu: 2.8, streuZiel: 0.8, blute: 0.6, abfall: [20, 50, 0.6], reichweite: 110, laut: 27, rueckstoss: 1.25, zoom: 1.4, wechsel: 0.6, bot: [4, 26, 0.84] },
+  kar98: { name: 'Kar98', art: 'Karabiner Kar98', typ: 'strahl', schaden: 68, takt: 1.15, auto: false, magazin: 5, vorrat: 15, vorratMax: 35, repetier: true,
+    laden: 2.6, streu: 2.4, streuZiel: 0.08, blute: 0, abfall: [70, 110, 0.85], reichweite: 130, laut: 31, rueckstoss: 4.4, zoom: 1.7, wechsel: 0.65, bot: [10, 50, 0.66] },
 };
 const WAFFEN_FOLGE = Object.keys(WAFFEN);
 
 /* Reihenfolge im Gun Game, von der schwächsten zur stärksten Waffe, zum Schluss der Dolch */
-const LEITER_WAFFEN = ['pistole', 'leise', 'mp', 'gewehr', 'messer', 'schrot', 'scharf', 'granat', 'mine', 'harpune', 'gold', 'dolch'];
+const LEITER_WAFFEN = ['pistole', 'leise', 'mp', 'gewehr', 'ak47', 'messer', 'schrot', 'kar98', 'scharf', 'granat', 'mine', 'harpune', 'gold', 'dolch'];
 
 const GESCHOSSE = {
   granate: { radius: 0.07, schwer: 13, abprall: 0.46, zuender: 2.3 },
@@ -211,10 +216,10 @@ const MEDIKIT = { mindestens: 3, abstandStart: 4, abstandFund: 3 };
 const GOLD = { frueh: 10, spaet: 30, abstandStart: 6, abstandFund: 3 };
 
 const SETS = {
-  gemischt:    { name: 'Gemischt',    start: 'pistole', waffen: ['gewehr', 'mp', 'schrot', 'scharf', 'granat', 'messer', 'mine', 'mp', 'leise'], harpune: true },
+  gemischt:    { name: 'Gemischt',    start: 'pistole', waffen: ['gewehr', 'ak47', 'schrot', 'kar98', 'mp', 'scharf', 'granat', 'messer', 'mine', 'leise'], harpune: true },
   pistolen:    { name: 'Pistolen',    start: 'pistole', waffen: ['leise', 'leise', 'leise'] },
-  automatik:   { name: 'Automatik',   start: 'pistole', waffen: ['mp', 'gewehr', 'mp', 'gewehr'] },
-  distanz:     { name: 'Distanz',     start: 'leise',   waffen: ['scharf', 'gewehr', 'scharf'], harpune: true },
+  automatik:   { name: 'Automatik',   start: 'pistole', waffen: ['mp', 'gewehr', 'ak47', 'mp', 'gewehr', 'ak47'] },
+  distanz:     { name: 'Distanz',     start: 'leise',   waffen: ['scharf', 'kar98', 'gewehr', 'kar98'], harpune: true },
   sprengstoff: { name: 'Sprengstoff', start: 'pistole', waffen: ['granat', 'mine', 'granat'] },
   messer:      { name: 'Messer',      start: 'messer',  waffen: ['messer', 'messer'] },
   zufall:      { name: 'Zufall',      start: 'pistole', waffen: null, harpune: true },
@@ -231,6 +236,7 @@ const MODI = {
   stromausfall:{ name: 'Stromausfall', text: 'Das Licht fällt regelmäßig aus. Dann zählen Taschenlampe, Geräusche und Mündungslicht.', limit: 20, limitMin: 5, limitMax: 40, schritt: 5, einheit: 'Abschüsse', dunkel: true },
 };
 const REGELN = {
+  rueckstoss: 2,                    // Faktor auf das Hochziehen und seitliche Zucken des Blicks bei jedem Schuss (1 = Stand bis Fassung 3.3)
   vorlauf: 5,                       // Sekunden Countdown vor jeder Runde
   leiterZeit: 60,                  // Minuten, Gun Game läuft bis zum Ziel, das ist nur die Notbremse
   zeitMin: 3, zeitMax: 10, zeit: 5, wiederkehr: 2.6, schutz: 2, kernRueckkehr: 14, kernTakt: 1,
@@ -286,6 +292,7 @@ const KARTEN_INFO = {
   gewaechs: { name: 'Gewächshaus 9', text: 'Überwucherte Glashallen in tiefer Abendsonne. Dichte Beete geben Sichtschutz, keinen Kugelschutz.' },
   archiv:   { name: 'Archivschacht', text: 'Regalgänge auf zwei Ebenen um einen offenen Schacht. Zwischen den Lampen ist es dunkel.' },
   duenen:   { name: 'Dünenhof', text: 'Verlassener Wüstenort in praller Sonne, anderthalbmal so groß. Flachdächer, Gassen und weite Blicke.' },
+  flug:     { name: 'Flughafen Windrose', text: 'Verlassenes Terminal mit Vorfeld. Verwinkelte Räume auf zwei Etagen, ein begehbares Flugzeug und Verstecke für alle, die sich ducken und springen.' },
   tukan:    { name: 'Tukanhafen', text: 'Verlassenes Fischerdorf in den Tropen, die größte Karte. Lehmstraße, Taverne, Stege im flachen Wasser.' },
 };
 
@@ -1296,6 +1303,190 @@ function baueTukanhafen() {
 KARTEN.tukan = baueTukanhafen;
 
 /* ============================================================================
+   4d · FLUGHAFEN WINDROSE – verlassenes Terminal mit Vorfeld, so groß wie der
+   Tukanhafen, aber verwinkelt: Halle mit Galerie, Hinterräume auf zwei Etagen,
+   ein begehbares Flugzeug. Dazu Verstecke, die nur findet, wer sich duckt oder
+   springt: Kriechgänge, ein Tresorraum, Tragflächen, das Vordach, der Frachtraum.
+   ========================================================================== */
+function baueFlughafen() {
+  const K = new Bauplan('flug');
+  const WAND = [1.02, 1.03, 1.05], GRAU = [0.62, 0.64, 0.68], DUNKEL = [0.30, 0.32, 0.36], BLAU = [0.16, 0.34, 0.72], HELLBLAU = [0.36, 0.62, 0.92], GELB = [1.0, 0.76, 0.12], ROT = [0.82, 0.18, 0.12], ORANGE = [0.96, 0.46, 0.10];
+  const BODEN = [0.94, 0.92, 0.86], TEPPICH = [0.26, 0.34, 0.52], HOLZ = [0.86, 0.66, 0.44], ASPHALT = [0.46, 0.47, 0.50], WEISS = [1.12, 1.12, 1.12], RAHMEN = [0.22, 0.24, 0.28];
+  K.stimmung = { sonne: [0.42, 0.60, 0.68], sonnenfarbe: [1.0, 0.95, 0.86], sonnenstaerke: 11.5, himmel: [0.20, 0.40, 0.76], horizont: [0.80, 0.86, 0.92], boden: [0.30, 0.31, 0.33],
+    himmelstaerke: 1.05, umgebung: 1.25, nebel: [0.74, 0.80, 0.86], nebeldichte: 0.004, dunst: 0, hitze: 0, wind: 1.2, nass: 0, belichtung: 0.86, meer: false, saettigung: 1.04, ton: [0.99, 1.0, 1.02], tief: [0.94, 1.0, 1.06], hoch: [1.03, 1.01, 0.97] };
+  K.grenze = [-44, -2, -31, 44, 17, 31]; K.innen = [-38, 0, -25, 38, 10, 25];
+  const Y = 3.6, Y0 = 3.3, H = 6.9, T = 0.3, F0 = { fase: 0 };
+  /* Wand mit Öffnungen [a0, a1, y0, y1]; Türrahmen als Zierrat */
+  const wand = (achse, pos, a0, a1, y0, y1, oeff = [], f = WAND, stoff = 'putz') => { K.wand(achse, pos, T, a0, a1, y0, y1, stoff, f, oeff, F0);
+    for (const [b0, b1, c0, c1] of oeff) { if (c1 - c0 < 1.6) continue; const L = (q0, q1, h0, h1) => achse === 'x' ? K.leiste(q0, h0, pos - 0.02, q1, h1, pos + T + 0.02, 'lack', RAHMEN) : K.leiste(pos - 0.02, h0, q0, pos + T + 0.02, h1, q1, 'lack', RAHMEN); L(b0 - 0.06, b0, c0, c1 + 0.06); L(b1, b1 + 0.06, c0, c1 + 0.06); L(b0, b1, c1, c1 + 0.06); } };
+  const tuer = (a, b = a + 2, y = 0) => [a, b, y, y + 2.4], luke = (a, b = a + 1.3, y = 0) => [a, b, y, y + 1.4], schlitz = (a, b, y) => [a, b, y + 1.1, y + 2.2];
+  const scheibe = (achse, pos, a0, a1, y0, y1, teilung = 2.4) => { if (achse === 'x') K.unsichtbar(a0, y0, pos - 0.04, a1, y1, pos + 0.04, F_KOERPER | F_GLAS, 'glas'); else K.unsichtbar(pos - 0.04, y0, a0, pos + 0.04, y1, a1, F_KOERPER | F_GLAS, 'glas'); K.glas.push({ achse, pos, a0, a1, b0: y0, b1: y1 });
+    const n = Math.max(1, Math.round((a1 - a0) / teilung)); for (let i = 0; i <= n; i++) { const a = misch(a0, a1, i / n); achse === 'x' ? K.quader(a - 0.05, y0, pos - 0.07, a + 0.05, y1, pos + 0.07, 'lack', RAHMEN, { flags: F_LICHT, fase: 0 }) : K.quader(pos - 0.07, y0, a - 0.05, pos + 0.07, y1, a + 0.05, 'lack', RAHMEN, { flags: F_LICHT, fase: 0 }); }
+    for (const y of [y0, y1]) achse === 'x' ? K.leiste(a0, y - 0.05, pos - 0.06, a1, y + 0.05, pos + 0.06, 'lack', RAHMEN) : K.leiste(pos - 0.06, y - 0.05, a0, pos + 0.06, y + 0.05, a1, 'lack', RAHMEN); };
+  const decke = (x0, z0, x1, z1, y0, y1, f = WAND, stoff = 'putz', loecher = []) => K.platte(x0, z0, x1, z1, y0, y1, stoff, f, loecher, F0);
+  const roehre = (x, z, y, st = 8) => K.lampe(x, y, z, [0.9, 0.96, 1.0], st, 8, { art: 'roehre' });
+  const kiste = (x, z, y = 0) => K.ding('kiste', x, y, z, 0, HOLZ), mkiste = (x, z, y = 0, q = 0, f = BLAU) => K.ding('metallkiste', x, y, z, q ? Math.PI / 2 : 0, f), schrank = (x, z, w, y = 0, f = GRAU) => K.ding('schrank', x, y, z, w, f), tisch = (x, z, q = 0, y = 0) => K.ding('tisch', x, y, z, q ? Math.PI / 2 : 0, HOLZ), topf = (x, z, y = 0) => { K.ding('topf', x, y, z, 0, [1, 1, 1], 1.2); K.pflanzen.push({ b: [x - 0.2, z - 0.2, x + 0.2, z + 0.2], y: y + 0.7, art: 'busch' }); };
+  const koffer = (x, z, y = 0, w = 0, f = BLAU) => K.dinge.push({ art: 'koffer', p: [x, y, z], dreh: w, farbe: f, s: 1 });
+  /* Sitzreihe: niedrige Deckung, Lehne hält Kugeln auf */
+  const bank = (x0, z0, x1, z1, y = 0, f = TEPPICH) => { const lx = x1 - x0 > z1 - z0; K.quader(x0, y, z0, x1, y + 0.46, z1, 'stoff', f, { fase: 0.03 }); lx ? K.quader(x0, y + 0.46, (z0 + z1) / 2 - 0.06, x1, y + 0.98, (z0 + z1) / 2 + 0.06, 'stoff', f.map(v => v * 0.8), { fase: 0.03 }) : K.quader((x0 + x1) / 2 - 0.06, y + 0.46, z0, (x0 + x1) / 2 + 0.06, y + 0.98, z1, 'stoff', f.map(v => v * 0.8), { fase: 0.03 }); };
+  const regal = (x0, z0, x1, z1, y = 0, h = 2.1) => { K.quader(x0, y, z0, x1, y + h, z1, 'plastik', GRAU, { fase: 0.01 }); const lx = x1 - x0 > z1 - z0; for (let i = 0; i < 3; i++) for (const s of [-1, 1]) lx ? K.leiste(x0 + 0.1, y + 0.25 + i * 0.62, s < 0 ? z0 - 0.012 : z1, x1 - 0.1, y + 0.72 + i * 0.62, s < 0 ? z0 : z1 + 0.012, 'buecher', [1, 1, 1]) : K.leiste(s < 0 ? x0 - 0.012 : x1, y + 0.25 + i * 0.62, z0 + 0.1, s < 0 ? x0 : x1 + 0.012, y + 0.72 + i * 0.62, z1 - 0.1, 'buecher', [1, 1, 1]); };
+  const container = (x0, z0, x1, z1, f, h = 2.6, y = 0) => { K.quader(x0, y, z0, x1, y + h, z1, 'wellblech', f, { fase: 0.03 }); const lx = x1 - x0 > z1 - z0; for (const s of [0, 1]) lx ? K.leiste(s ? x1 - 0.02 : x0 - 0.03, y + 0.1, z0 + 0.12, s ? x1 + 0.03 : x0 + 0.02, y + h - 0.1, z1 - 0.12, 'lack', f.map(v => v * 0.7)) : K.leiste(x0 + 0.12, y + 0.1, s ? z1 - 0.02 : z0 - 0.03, x1 - 0.12, y + h - 0.1, s ? z1 + 0.03 : z0 + 0.02, 'lack', f.map(v => v * 0.7)); };
+
+  // ---- Boden: Fliesen im Terminal, Beton auf dem Vorfeld mit gelben Leitlinien
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) K.quader(-44 + i * 22, -0.5, -31 + j * 14, -22 + i * 22, 0, -17 + j * 14, 'fliese', BODEN, F0);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) K.quader(-44 + i * 22, -0.5, -3 + j * 17, -22 + i * 22, 0, 14 + j * 17, 'beton', ASPHALT, F0);
+  for (const [a, b, c, d] of [[-36, 2.9, 0, 3.05], [-36, 2.9, -35.85, 22], [0, 2.9, 0.15, 20], [0, 19.85, 30, 20], [-22, 22, 36, 22.15], [-12, -2.2, -11.85, 2.9], [5, -2.2, 5.15, 2.9]]) K.leiste(a, 0.001, b, c, 0.006, d, 'lack', GELB);
+  for (let i = 0; i < 7; i++) K.leiste(11.2 + i * 0.9, 0.001, 16.4, 11.6 + i * 0.9, 0.006, 19.4, 'plastik', WEISS);
+  K.leiste(-80, -0.4, 31, 80, -0.02, 70, 'beton', ASPHALT); K.leiste(-80, -0.4, -3, -44, -0.02, 31, 'beton', ASPHALT); K.leiste(44, -0.4, -3, 80, -0.02, 31, 'beton', ASPHALT);
+
+  // ---- Hülle des Terminals: Nordwand, Seiten, Dach mit Oberlichtern, Glasfront nach Süden
+  K.quader(-44, -0.5, -31, 44, 7.6, -25, 'beton', GRAU, F0); K.quader(-44, -0.5, -25, -38, 7.6, -3, 'beton', GRAU, F0); K.quader(38, -0.5, -25, 44, 7.6, -3, 'beton', GRAU, F0);
+  const OL = [[-10, -11.4, -6, -5.4], [-2, -11.4, 2, -5.4], [6, -11.4, 9, -5.4]];
+  decke(-38, -25, 38, -3, H, H + 0.3, [0.8, 0.82, 0.86], 'beton', OL); for (const [a, b, c, d] of OL) { K.unsichtbar(a, H + 0.1, b, c, H + 0.2, d, F_KOERPER | F_GLAS, 'glas'); K.glas.push({ achse: 'y', pos: H + 0.15, a0: a, a1: c, b0: b, b1: d }); for (let z = b; z <= d + 0.01; z += 2) K.quader(a, H - 0.05, z - 0.05, c, H + 0.25, z + 0.05, 'lack', RAHMEN, { flags: F_LICHT, fase: 0 }); }
+  // Südfront: Sockel und Stürze aus Beton, dazwischen Glas; Türen in Halle, Café, Passage und Warteraum
+  const TUEREN = [[-34, -32], [-26, -24], [-10, -8], [4, 6], [30, 32]];
+  K.wand('x', -3, T, -38, 38, 0, Y0, 'beton', GRAU, [...TUEREN.map(([a, b]) => [a, b, 0, 2.5]), [-37.4, -34.6, 0.5, 3.0], [-31.4, -26.6, 0.5, 3.0], [-23.4, -14.6, 0.5, 3.0], [-13.4, -10.6, 0.3, Y0], [-7.4, 3.4, 0.3, Y0], [6.6, 9.4, 0.3, Y0], [10.6, 21.4, 0.5, 3.0], [22.6, 29.4, 0.5, 3.0], [32.6, 37.4, 0.5, 3.0]], F0);
+  for (const [a, b, y0, y1] of [[-37.4, -34.6, 0.5, 3.0], [-31.4, -26.6, 0.5, 3.0], [-23.4, -14.6, 0.5, 3.0], [-13.4, -10.6, 0.3, Y0], [-7.4, 3.4, 0.3, Y0], [6.6, 9.4, 0.3, Y0], [10.6, 21.4, 0.5, 3.0], [22.6, 29.4, 0.5, 3.0], [32.6, 37.4, 0.5, 3.0]]) scheibe('x', -2.85, a, b, y0, y1);
+  K.wand('x', -3, T, -38, 38, Y0, H, 'beton', GRAU, [[-37.4, -14.6, Y + 1.0, Y + 2.6], [-13.4, 9.4, Y0, H - 0.5], [10.6, 12.6, Y + 1.0, Y + 2.6], [13, 15, Y, Y + 2.3], [15.4, 37.4, Y + 1.0, Y + 2.6]], F0);
+  scheibe('x', -2.85, -37.4, -14.6, Y + 1.0, Y + 2.6); scheibe('x', -2.85, -13.4, 9.4, Y0, H - 0.5); scheibe('x', -2.85, 10.6, 12.6, Y + 1.0, Y + 2.6); scheibe('x', -2.85, 15.4, 37.4, Y + 1.0, Y + 2.6);
+
+  // ---- Erdgeschoss West: Café, Passage, Kiosk mit Tresorraum, Dienstgang, Waschräume, Depot
+  wand('z', -26.3, -13, -3, 0, Y0, [tuer(-9)]); wand('z', -24, -13, -3, 0, Y0, [tuer(-7, -5)]); wand('x', -13.3, -38, -26, 0, Y0, [tuer(-30, -28)]);
+  wand('x', -13, -24, -14, 0, Y0, [luke(-22)]); wand('x', -9.3, -24, -14, 0, Y0, []); wand('z', -14.3, -15, -3, 0, Y0, [tuer(-15, -13), [-8.2, -5, 1.0, 2.3]]); wand('z', -24, -13.3, -13, 0, Y0, []);
+  wand('x', -15.3, -38, -14.3, 0, Y0, [tuer(-35, -33), tuer(-27, -25)]); wand('z', -30.3, -25, -15.3, 0, Y0, []); wand('z', -14.3, -25, -15, 0, Y0, [tuer(-21, -19)]);
+  wand('x', -20.3, -38, -33, 0, 2.2, [], GRAU); wand('z', -34.3, -25, -22, 0, 2.2, [], GRAU); wand('z', -32.3, -19, -15.3, 0, 2.2, [], GRAU);       // Kabinen in den Waschräumen
+  K.quader(-37.6, 0, -12.8, -33.4, 1.08, -12.2, 'holz', HOLZ, { fase: 0.02 }); K.quader(-34, 0, -12.2, -33.4, 1.08, -9.6, 'holz', HOLZ, { fase: 0.02 }); tisch(-35.6, -6); tisch(-30.4, -9.6, 1); tisch(-29.6, -5.2); bank(-37.7, -8.6, -36.9, -4.4); topf(-27.2, -3.8); schrank(-37.2, -11, Math.PI / 2, 0, DUNKEL);
+  regal(-23.4, -8.9, -19, -8.4); regal(-18.2, -8.9, -15, -8.4); K.quader(-16.6, 0, -8, -15.2, 1.0, -5, 'holz', HOLZ, { fase: 0.02 }); regal(-21.6, -5.6, -21.1, -3.6, 0, 1.5); kiste(-23.2, -3.9);
+  regal(-23.6, -12.7, -23.1, -9.6); kiste(-15, -9.9); mkiste(-15.2, -12.2, 0, 1, ROT);                                                              // Tresorraum: nur durch die Luke im Gang oder von oben
+  for (const x of [-28.6, -25, -21.4]) regal(x - 0.3, -22.8, x + 0.3, -17.2); regal(-18.6, -22.4, -18, -19); kiste(-29.4, -24.2); kiste(-28.4, -24.3); kiste(-28.9, -24.2, 0.9); mkiste(-16.2, -16.2, 0, 0, ORANGE); kiste(-22.2, -16);
+  K.treppe(-22, -24.7, '+x', 1.5, 6.2, 0, Y, 'beton', GRAU, null); K.quader(-15.8, 0, -24.7, -14.3, Y, -23.2, 'beton', GRAU);
+  K.ding('fass', -37.5, 0, -13.7, 0, BLAU); K.ding('karton', -19.2, 0, -13.3, 0); K.ding('karton', -18.5, 0, -13.3, 0); K.ding('karton', -18.9, 0.42, -13.3, 0);
+
+  // ---- Erdgeschoss Mitte: Abflughalle über zwei Etagen, dahinter die Gepäckhalle
+  wand('x', -15.3, -14, 10, 0, Y0, [tuer(-12, -10), tuer(6, 8), [-2.6, -1.3, 0.55, 2.0]]); wand('z', 10, -25, -15, 0, Y0, [tuer(-21, -19)]); wand('z', 10, -15, -3, 0, Y0, [tuer(-13, -11), tuer(-7, -5)]);
+  K.quader(-8, 0, -13.4, -3.2, 1.1, -12.6, 'lack', BLAU, { fase: 0.02 }); K.quader(-0.6, 0, -13.4, 4.6, 1.1, -12.6, 'lack', BLAU, { fase: 0.02 }); for (const x of [-7, -5.4, -3.8, 0, 1.6, 3.2]) K.leiste(x - 0.5, 1.1, -13.3, x + 0.5, 1.14, -12.7, 'plastik', WEISS);
+  K.quader(-3.2, 0, -15, -0.6, 0.55, -12.6, 'riffel', DUNKEL, { fase: 0.02 }); for (const z of [-14.6, -13.6]) K.tuecher.push({ a: [-2.6, 1.4, z], b: [-1.3, 1.4, z], h: 0.8, c: [0.08, 0.08, 0.09], zacken: true, kraft: 0.5 });           // Gepäckband mit Lamellen: Kriechweg in die Gepäckhalle
+  for (const [x, z] of [[-6, -8.2], [2.4, -8.2]]) { K.quader(x - 0.45, 0, z - 0.45, x + 0.45, H, z + 0.45, 'beton', WEISS, { fase: 0.04 }); K.quader(x - 0.5, 0, z - 0.5, x + 0.5, 1.2, z + 0.5, 'plastik', DUNKEL, { fase: 0.02 }); K.dinge.push({ art: 'anzeige', p: [x, 2.3, z + 0.47], dreh: 0, farbe: BLAU, s: 1 }, { art: 'anzeige', p: [x, 2.3, z - 0.47], dreh: Math.PI, farbe: BLAU, s: 1 }); }
+  bank(-5, -5.6, -1, -4.8); bank(0.4, -5.6, 4.4, -4.8); bank(-13, -9.6, -12.2, -5.6); const trog = (x0, z0, x1, z1) => { K.quader(x0, 0, z0, x1, 0.7, z1, 'beton', DUNKEL, { fase: 0.03 }); K.pflanzen.push({ b: [x0 + 0.2, z0 + 0.2, x1 - 0.2, z1 - 0.2], y: 0.68, dichte: 0.6, art: 'farn' }); }; trog(-7.6, -4.4, -5.6, -3.5); trog(6.8, -5.8, 7.8, -3.5);
+  koffer(-2.2, -6.6); koffer(-1.5, -6.4, 0, 0.6, ROT); koffer(5.4, -9.6, 0, 1.2, DUNKEL); koffer(-9.4, -12, 0, 2, ORANGE); mkiste(8.6, -10.2, 0, 1, GELB); kiste(-9.6, -9.4);
+  // Galerie an Nord- und Westseite, Treppe an der Westgalerie
+  K.quader(-14, Y0, -15, 10, Y, -12.4, 'beton', WEISS, F0); K.quader(-14, Y0, -12.4, -11.4, Y, -3.3, 'beton', WEISS, F0); K.gelaender(-9.8, -12.45, 10, -12.45, Y, RAHMEN); K.gelaender(-11.45, -10.8, -11.45, -3.3, Y, RAHMEN);
+  K.treppe(-11.4, -4.6, '-z', 1.6, 6.2, 0, Y, 'riffel', DUNKEL); K.quader(-11.4, 0, -12.4, -9.8, Y, -10.8, 'beton', WEISS, F0); K.gelaender(-9.85, -12.4, -9.85, -10.8, Y, RAHMEN);
+  // Gepäckhalle: Bandschleife als niedrige Mauer, Regale, Kofferberge
+  for (const [a, b, c, d] of [[-10, -22.5, 6, -21.6], [-10, -18.4, -3.4, -17.5], [-0.4, -18.4, 6, -17.5], [-10, -21.6, -9.1, -18.4], [5.1, -21.6, 6, -18.4]]) K.quader(a, 0, b, c, 0.8, d, 'riffel', DUNKEL, { fase: 0.02 });
+  regal(-13.6, -24.6, -11, -24.1); regal(-8, -24.6, -3, -24.1); regal(1, -24.6, 6, -24.1); regal(8.2, -18.8, 8.7, -15.8); kiste(-13, -16.2); kiste(-12, -16.1); mkiste(-5.6, -20, 0, 0, ORANGE); mkiste(2.6, -19.9, 0, 0, BLAU); kiste(8.9, -24);
+  for (const [x, z, w, f] of [[-8.6, -22, 0.3, ROT], [-6.4, -22.1, 1.2, BLAU], [-1.2, -22, 2, DUNKEL], [3.4, -22.1, 0.4, ORANGE], [-9.5, -20, 1.6, BLAU], [5.5, -19.6, 1.4, ROT], [-6, -18, 0.2, DUNKEL], [2, -17.9, 2.4, BLAU]]) koffer(x, z, 0.8, w, f);
+
+  // ---- Erdgeschoss Ost: Kontrolle mit Schleusen, Warteraum, Büro der Gepäckermittlung, Umkleide
+  wand('z', 22, -15, -3, 0, Y0, [tuer(-10, -8)]); wand('x', -15.3, 10.3, 38, 0, Y0, [tuer(15, 17), tuer(28, 30)]); wand('z', 22, -25, -15.3, 0, Y0, [tuer(-21, -19)]);
+  for (const z of [-12.6, -9.4, -6.2]) { K.quader(13, 0, z - 0.3, 16.4, 0.82, z + 0.3, 'riffel', DUNKEL, { fase: 0.02 }); K.quader(16.8, 0, z - 0.42, 18, 1.5, z + 0.42, 'plastik', GRAU, { fase: 0.03 }); for (const s of [-1, 1]) K.quader(19, 0, z + s * 0.9 - 0.08 + 1.2, 19.3, 2.2, z + s * 0.9 + 0.08 + 1.2, 'plastik', DUNKEL, { fase: 0.02 }); K.leiste(19, 2.2, z + 0.22, 19.3, 2.36, z + 2.18, 'plastik', DUNKEL); }
+  for (const [a, b, c, d] of [[11.4, -11, 11.5, -5.4], [20.4, -13.6, 20.5, -9.4], [20.4, -7, 20.5, -3.6]]) K.quader(a, 0, b, c, 1.0, d, 'stoff', BLAU, { fase: 0.01 });
+  for (const z of [-13.2, -11, -6.2, -4.4]) bank(25, z - 0.4, 29, z + 0.4); for (const z of [-13.2, -11]) bank(32, z - 0.4, 36, z + 0.4); topf(23, -4); topf(37, -14.2); koffer(30.4, -8.6, 0, 0.4); koffer(33.6, -5, 0, 1.9, ROT); mkiste(36.6, -8, 0, 1, GELB); K.dinge.push({ art: 'anzeige', p: [22.32, 2.2, -6], dreh: Math.PI / 2, farbe: BLAU, s: 1 });
+  tisch(13.6, -18.4); tisch(19.2, -20.6, 1); schrank(21.3, -17, -Math.PI / 2); schrank(11, -16.4, Math.PI / 2); regal(13, -22.6, 17, -22.1); koffer(15, -21.4, 0, 0.3, ROT); koffer(15.8, -21.2, 0, 1.4);
+  K.treppe(12, -24.7, '+x', 1.5, 6.2, 0, Y, 'beton', GRAU, null); K.quader(18.2, 0, -24.7, 19.8, Y, -23.2, 'beton', GRAU);
+  for (const x of [25, 27.2, 31.4, 33.6]) for (const s of [0, 1]) schrank(x + s * 1.1, -24.5, 0, 0, s ? BLAU : GRAU); for (const x of [26, 32.4]) { schrank(x, -19.6, Math.PI); schrank(x + 1.1, -19.6, Math.PI); schrank(x, -19, 0); schrank(x + 1.1, -19, 0); } bank(34.6, -22.4, 37.6, -21.6, 0, DUNKEL); kiste(23, -16.2);
+
+  // ---- Obergeschoss: Decken, Lounge mit Bodenluke, Technik, Verwaltung mit Stellwänden, Abflug B, Leitstand
+  decke(-38, -25, -14, -3, Y0, Y, WAND, 'putz', [[-22, -24.7, -14.3, -23.2], [-18, -12.4, -16.6, -11]]); decke(-14, -25, 10, -15, Y0, Y, WAND, 'putz', []); decke(10, -25, 38, -3, Y0, Y, WAND, 'putz', [[12, -24.7, 19.8, -23.2]]);
+  for (const [x0, z0, x1, z1] of [[-38, -15, -14, -3], [-14, -25, 10, -15], [10, -15, 38, -3]]) K.leiste(x0 + 0.3, Y, z0 + 0.3, x1 - 0.3, Y + 0.004, z1 - 0.3, 'stoff', TEPPICH);
+  wand('z', -14.3, -25, -3, Y, H, [tuer(-9, -7, Y), [-23.2, -21.6, Y, Y + 2.4]]); wand('x', -15.3, -38, -14.3, Y, H, [tuer(-30, -28, Y), schlitz(-22, -19, Y)]);
+  wand('x', -15.3, -14, 10, Y, H, [tuer(-9, -7, Y), tuer(5, 7, Y), [-2.4, 2.4, Y + 1.2, Y + 1.65], schlitz(-12.6, -10.4, Y), schlitz(7.8, 9.4, Y)]); wand('z', 10, -25, -3, Y, H, [[-14.7, -12.7, Y, Y + 2.4], tuer(-20, -18, Y)]);
+  wand('x', -15.3, 10.3, 38, Y, H, [tuer(24, 26, Y), schlitz(14, 17, Y), schlitz(30, 34, Y)]);
+  for (const [a, b, c, d] of [[-18.2, -12.6, -16.4, -12.4], [-18.2, -11, -16.4, -10.8], [-18.2, -12.4, -18, -11], [-16.6, -12.4, -16.4, -11]]) K.quader(a, Y, b, c, Y + 0.5, d, 'lack', GELB, { fase: 0.01 });   // Rand der Bodenluke: 50 cm, nur mit Sprung zu nehmen
+  K.quader(-24, Y, -13.6, -19.4, Y + 1.08, -13, 'holz', HOLZ, { fase: 0.02 }); K.quader(-20, Y, -13, -19.4, Y + 1.08, -10, 'holz', HOLZ, { fase: 0.02 }); regal(-24, -14.9, -19.4, -14.5, Y, 2.0);
+  for (const [x, z] of [[-34, -11], [-30, -6.4], [-25.6, -8.6], [-35, -5.4]]) tisch(x, z, (x | 0) % 2, Y); bank(-37.7, -12.6, -36.9, -8.6, Y); bank(-22, -4.6, -17, -3.8, Y); topf(-15.2, -3.9, Y); topf(-37.2, -14.4, Y); kiste(-28.6, -13.9, Y);
+  for (const [a, b, c, d] of [[-36.6, -23.6, -32, -22.8], [-36.6, -19.6, -32, -18.8], [-29, -22.4, -28.2, -17.6]]) K.quader(a, Y, b, c, Y + 1.9, d, 'plastik', GRAU, { fase: 0.02 }); mkiste(-25.4, -16.4, Y, 0, ORANGE); K.ding('fass', -37.3, Y, -16.2, 0, ROT); K.ding('spule', -24.6, Y, -20.6, 0, HOLZ);
+  // Verwaltung: Stellwände 1,5 m hoch, dahinter der Vorführraum mit Sehschlitz in die Halle
+  const stell = (x0, z0, x1, z1) => K.quader(x0, Y, z0, x1, Y + 1.5, z1, 'stoff', HELLBLAU, { fase: 0.02 });
+  stell(-11, -21.4, -6, -21.3); stell(-6.1, -21.4, -6, -18.6); stell(-11, -18.2, -8.4, -18.1); stell(4, -22.6, 4.1, -19); stell(4, -19.1, 7.6, -19); stell(-3, -24.7, -2.9, -21); stell(0.4, -22.2, 0.5, -18.2); stell(6.4, -24.7, 6.5, -22.6);
+  wand('x', -17.4, -3.2, 3.2, Y, H, [], WAND); wand('z', -3.2, -17.1, -15.3, Y, H, [], WAND); wand('z', 2.9, -17.1, -15.3, Y, H, [[-16.9, -15.5, Y, Y + 2.3]], WAND); schrank(4.7, -16.4, -Math.PI / 2, Y, DUNKEL);
+  tisch(-9.4, -23.4, 0, Y); tisch(-9.6, -19.8, 1, Y); tisch(1.6, -23.6, 0, Y); tisch(6.2, -20.6, 0, Y); schrank(-13.4, -18.6, Math.PI / 2, Y); schrank(9.4, -22.4, -Math.PI / 2, Y); K.ding('stapel', -9.4, Y + 0.78, -23.4); K.ding('stapel', 1.6, Y + 0.78, -23.6); K.ding('karton', -4.6, Y, -24.2); K.ding('karton', 8.8, Y, -16.2); topf(-13.2, -24.2, Y);
+  // Abflug B mit Durchgang zur Fluggastbrücke, Leitstand im Nordosten
+  for (const z of [-12.6, -10.6, -6.6, -4.8]) { bank(18, z - 0.4, 22, z + 0.4, Y); bank(27, z - 0.4, 31, z + 0.4, Y); } K.quader(33.4, Y, -11, 34, Y + 1.1, -6, 'lack', BLAU, { fase: 0.02 }); topf(37.2, -3.9, Y); topf(10.9, -4, Y); koffer(24.6, -8.6, Y, 0.8, ROT); koffer(16.4, -8.2, Y, 2.2);
+  K.quader(23, Y, -24.6, 37.6, Y + 0.95, -23.8, 'plastik', DUNKEL, { fase: 0.02 }); K.quader(36.8, Y, -23.8, 37.6, Y + 0.95, -17, 'plastik', DUNKEL, { fase: 0.02 }); for (const x of [25, 28.4, 31.8, 35]) K.quader(x - 0.5, Y + 0.95, -24.5, x + 0.5, Y + 1.5, -24.3, 'plastik', [0.2, 0.9, 0.5], { fase: 0.01, emissiv: 1.6, flags: 0 }); tisch(28, -19, 0, Y); schrank(22.6, -22, Math.PI / 2, Y); mkiste(33, -17, Y, 0, ORANGE); regal(12.4, -19, 16, -18.5, Y, 1.9);
+
+  // ---- Licht im Gebäude
+  for (const [x, z] of [[-32, -8], [-19, -6], [-19, -11], [-25, -8], [-34, -20], [-22, -20], [-26, -14.2], [-2, -20], [-10, -20], [6, -20], [16, -9], [30, -9], [16, -20], [30, -20], [-11, -6], [0, -13.8]]) roehre(x, z, 3.05);
+  for (const [x, z] of [[-30, -9], [-20, -6], [-30, -20], [-20, -20], [-8, -20], [4, -20], [0, -16.2], [16, -9], [30, -9], [16, -20], [30, -20]]) roehre(x, z, H - 0.25, 9);
+  for (const [x, z] of [[-10, -8], [-2, -9], [7, -9]]) K.lampe(x, H - 0.6, z, [1, 0.95, 0.86], 12, 11, { art: 'haenge', kegel: 0.1 });
+  K.strahlen.push({ p: [-8, H - 0.1, -8.4], b: 3.6, h: 5.6, l: 6.5, dach: true }, { p: [0, H - 0.1, -8.4], b: 3.6, h: 5.6, l: 6.5, dach: true });
+
+  // ---- Vordach über die ganze Front: Wer hinaufkommt, läuft bis zur Tragfläche
+  K.quader(-38, 2.74, -2.7, 26, 2.9, -1.3, 'beton', WEISS, { fase: 0.02 }); for (let x = -36; x < 26; x += 6.2) K.quader(x - 0.1, 0, -1.55, x + 0.1, 2.74, -1.35, 'lack', RAHMEN, { fase: 0.01 });
+  K.schild('FLUGHAFEN WINDROSE', -2, 3.3, -1.28, '+z', 6.4, 0.7, 1);
+
+  // ---- Fluggastbrücke vom Abflug B zur Flugzeugtür
+  K.quader(13, Y0 + 0.1, -2.7, 15, Y, 9.4, 'riffel', DUNKEL, F0); for (const x of [12.88, 15]) { K.wand('z', x, 0.12, -2.7, 9.4, Y, Y + 2.3, 'wellblech', WEISS, [[1, 3, Y + 1.1, Y + 2.0], [5, 7, Y + 1.1, Y + 2.0]], F0); } K.quader(12.88, Y + 2.3, -2.7, 15.12, Y + 2.42, 9.4, 'wellblech', WEISS, F0);
+  for (const z of [3, 8]) { K.quader(13.7, 0, z - 0.3, 14.3, Y0 + 0.1, z + 0.3, 'plastik', GRAU, { fase: 0.03 }); K.quader(13.2, 0, z - 0.7, 14.8, 0.3, z + 0.7, 'lack', GELB, { fase: 0.03 }); }
+
+  // ---- Flugzeug: Kabine auf 3,6 m, Frachtraum zum Kriechen, Tragflächen als Ausguck
+  const HELLGRAU = [0.86, 0.88, 0.92], CX = 12, R = 2.6, CY = 4.6, X0 = 4, X1 = 44;
+  K.dinge.push({ art: 'flugzeug', p: [0, CY, CX], dreh: 0, farbe: WEISS, s: 1, x0: X0, x1: X1, r: R, streifen: BLAU, loecher: [[8, 30, -2.335, -0.806], [13, 15, Math.PI - 0.42, Math.PI + 0.42], [24, 26, -0.42, 0.42], [18.8, 20, -0.42, 0.16], [18.8, 20, Math.PI - 0.16, Math.PI + 0.42], [10, 12, -1.40, -0.46]] });
+  K.quader(X0, 3.4, CX - 2.3, 38.3, Y, CX + 2.3, 'stoff', TEPPICH, F0); K.quader(X0, 5.9, CX - 2.1, 38.3, 6.1, CX + 2.1, 'plastik', HELLGRAU, F0); for (const n of [-1, 1]) K.unsichtbar(X0, 5.9, CX + n * 2.25 - 0.15, 38.3, 6.1, CX + n * 2.25 + 0.15, F_KOERPER | F_SCHUSS, 'lack'); for (const [a, b] of [[X0, 7.8], [30.2, 38.3]]) { K.unsichtbar(a, 2.7, CX - 1.75, b, 3.4, CX + 1.75, F_ALLES, 'lack'); K.unsichtbar(a, 2.25, CX - 1.0, b, 2.7, CX + 1.0, F_ALLES, 'lack'); } K.unsichtbar(X0, 6.1, CX - 1.6, 38.3, 6.6, CX + 1.6, F_ALLES, 'lack'); K.unsichtbar(X0, 6.6, CX - 1.0, 38.3, 7.0, CX + 1.0, F_ALLES, 'lack'); K.unsichtbar(X0 - 0.3, 2.0, CX - 2.3, X0, 6.1, CX + 2.3, F_ALLES, 'lack');
+  K.wand('x', CX - 2.4, 0.15, X0, 38.3, Y, 5.9, 'plastik', WEISS, [[13, 15, Y, Y + 2.0], luke(18.8, 20, Y)], { sichtbar: false }); K.wand('x', CX + 2.25, 0.15, X0, 38.3, Y, 5.9, 'plastik', WEISS, [[24, 26, Y, Y + 2.0], luke(18.8, 20, Y)], { sichtbar: false });
+  K.quader(X0, Y, CX - 2.3, X0 + 0.3, 5.9, CX + 2.3, 'plastik', GRAU, F0); K.quader(X0 + 0.3, Y, CX - 2.3, 6.2, 5.9, CX - 1.0, 'plastik', GRAU, F0); K.quader(X0 + 0.3, Y, CX + 1.0, 6.2, 5.9, CX + 2.3, 'plastik', GRAU, F0);
+  for (let x = 7.4; x < 37.6; x += 1.05) { if ((x > 12.2 && x < 15.6) || (x > 23.2 && x < 26.6) || (x > 18.1 && x < 20.4)) continue; for (const [a, b] of [[CX - 2.25, CX - 1.0], [CX + 1.0, CX + 2.25]]) { K.quader(x, Y, a, x + 0.5, Y + 0.45, b, 'stoff', BLAU, { fase: 0.03 }); K.quader(x + 0.4, Y + 0.45, a, x + 0.52, Y + 1.15, b, 'stoff', BLAU.map(v => v * 0.8), { fase: 0.03 }); } }
+  for (let x = 6.4; x < 38; x += 0.62) for (const s of [-1, 1]) K.leiste(x, CY + 0.45, CX + s * 2.585 - 0.012, x + 0.3, CY + 0.85, CX + s * 2.585 + 0.012, 'plastik', [0.04, 0.05, 0.06]);
+  K.quader(8, 1.92, CX - 1.6, 30, 2.05, CX + 1.6, 'riffel', DUNKEL, F0); K.quader(8, 1.92, CX - 1.8, 30, 3.4, CX - 1.6, 'plastik', HELLGRAU, F0); K.wand('x', CX + 1.6, 0.2, 8, 30, 1.92, 3.4, 'plastik', HELLGRAU, [[10, 12, 2.05, 3.4]]); K.quader(7.8, 1.92, CX - 1.8, 8, 3.4, CX + 1.8, 'plastik', HELLGRAU, F0); K.quader(30, 1.92, CX - 1.8, 30.2, 3.4, CX + 1.8, 'plastik', HELLGRAU, F0);   // Bauchverkleidung: der Frachtraum
+  mkiste(14.6, CX - 0.9, 2.05, 0, ORANGE); mkiste(19, CX + 0.9, 2.05, 0, BLAU); mkiste(25, CX - 0.8, 2.05, 0, GELB);
+  K.treppe(10, 18.2, '-z', 2, 4.4, 0, 2.05, 'riffel', DUNKEL, null); K.quader(9.6, 0, 18.2, 12.4, 0.9, 20.6, 'lack', GELB, { fase: 0.04 });                                  // Förderband-Wagen am Frachttor
+  K.treppe(24, 20.8, '-z', 2, 6.2, 0, Y, 'riffel', WEISS); K.quader(23.8, 0, 20.8, 26.2, 0.9, 22.6, 'lack', BLAU, { fase: 0.04 });                                          // Fluggasttreppe
+  for (const [z0, z1] of [[-1, CX - 2.6], [CX + 2.6, 25]]) { K.quader(16.5, 2.95, z0, 22.5, 3.2, z1, 'plastik', WEISS, { fase: 0.04 }); K.leiste(16.5, 3.2, z0, 17, 3.204, z1, 'plastik', GRAU); }
+  for (const z of [CX - 8, CX + 8]) { K.dinge.push({ art: 'triebwerk', p: [18.4, 1.95, z], dreh: 0, farbe: WEISS, s: 1 }); K.unsichtbar(16.6, 1.25, z - 0.7, 20.6, 2.65, z + 0.7, F_ALLES, 'lack'); K.unsichtbar(17, 2.65, z - 0.12, 20.2, 2.95, z + 0.12, F_ALLES, 'lack'); }
+  for (const [x, z] of [[9, CX], [21.4, CX - 2.9], [21.4, CX + 2.9]]) { K.rohr([[x, 0.5, z], [x, 2.4, z]], 0.12, 'metall', [0.7, 0.7, 0.72]); K.unsichtbar(x - 0.35, 0, z - 0.45, x + 0.35, 2.0, z + 0.45, F_ALLES, 'lack'); for (const s of [-1, 1]) K.dinge.push({ art: 'rad', p: [x, 0.5, z + s * 0.28], dreh: 0, farbe: [1, 1, 1], s: 1 }); }
+  K.unsichtbar(3, CY - 1.7, CX - 1.7, X0, CY + 1.7, CX + 1.7, F_ALLES, 'lack'); K.unsichtbar(1.8, CY - 1.3, CX - 1.3, 3, CY + 1.3, CX + 1.3, F_ALLES, 'lack'); K.unsichtbar(0.7, CY - 0.65, CX - 0.65, 1.8, CY + 0.65, CX + 0.65, F_ALLES, 'lack');
+
+  // ---- Vorfeld West: Frachtschuppen, Containerreihen als Irrgarten, Gepäckwagen, Tankwagen
+  wand('x', 8, -38, -25, 0, 5.9, [], [0.7, 0.74, 0.8], 'wellblech'); wand('x', 24.7, -38, -25, 0, 5.9, [], [0.7, 0.74, 0.8], 'wellblech'); wand('z', -25.3, 8.3, 24.7, 0, 5.9, [[11, 15, 0, 3.2], [18, 22, 0, 3.2], [12, 14, Y + 1.0, Y + 1.9]], [0.7, 0.74, 0.8], 'wellblech'); K.quader(-38.2, 5.9, 7.8, -24.8, 6.1, 25.2, 'wellblech', DUNKEL, F0);
+  K.quader(-37.6, Y0, 8.3, -34, Y, 24.7, 'riffel', DUNKEL, F0); K.gelaender(-34.05, 8.3, -34.05, 15.4, Y, GELB); K.gelaender(-34.05, 17.15, -34.05, 24.7, Y, GELB); K.quader(-34, Y0, 15.4, -32.4, Y, 16.8, 'riffel', DUNKEL, F0); K.gelaender(-34, 15.45, -32.4, 15.45, Y, GELB); K.gelaender(-32.45, 15.4, -32.45, 16.8, Y, GELB); K.treppe(-34, 23, '-z', 1.6, 6.2, 0, Y, 'riffel', DUNKEL); K.quader(-44, -0.5, 8, -38, 6.1, 24.7, 'beton', GRAU, F0);
+  container(-33.4, 9, -31, 15, ROT); container(-30.4, 9, -26, 11.4, BLAU); kiste(-28, 16.6); kiste(-27, 16.6); mkiste(-36.6, 12, Y, 1, ORANGE); kiste(-36.6, 20, Y); roehre(-31, 14, 5.6, 10); roehre(-31, 21, 5.6, 10);
+  const C = [[-22, 3, -16, 5.4, BLAU], [-22, 5.4, -16, 7.8, ORANGE], [-13.4, 4, -11, 10, ROT], [-21, 10.6, -18.6, 16.6, GELB], [-16, 11, -10, 13.4, BLAU], [-8.4, 7, -2.4, 9.4, ORANGE], [-8.4, 12, -6, 18, BLAU], [-3.4, 12, -1, 18, ROT], [-16, 16, -10, 18.4, ORANGE], [-22, 19.6, -16, 22, ROT], [-13, 21, -7, 23.4, BLAU], [-6, 20.4, 0, 22.8, GELB], [2, 4.6, 4.4, 10.6, GELB]];
+  for (const [a, b, c, d, f] of C) container(a, b, c, d, f); container(-22, 3, -16, 5.4, GELB, 2.6, 2.6); container(-16, 11, -10, 13.4, ROT, 2.6, 2.6); container(-6, 20.4, 0, 22.8, BLAU, 2.6, 2.6);
+  // Aufstieg zum Vordach: Kiste, zwei Kisten, Container – jeder Schritt braucht einen Sprung
+  container(-31.6, -1.2, -29.2, 4.8, BLAU); kiste(-28.3, 0.6); kiste(-28.3, 1.5); kiste(-28.3, 1.5, 0.9); kiste(-27.4, 1.5);
+  // Aufstieg auf die Containerstapel im Irrgarten
+  kiste(-9.4, 10.2); kiste(-9.4, 10.2, 0.9); kiste(-8.5, 10.2); kiste(0.6, 19.6); kiste(0.6, 19.6, 0.9); kiste(1.5, 19.6);
+  for (let i = 0; i < 4; i++) { K.dinge.push({ art: 'gepaeckwagen', p: [4 + i * 2.5, 0, 22.9], dreh: 0, farbe: i % 2 ? BLAU : ORANGE, s: 1 }); K.unsichtbar(3 + i * 2.5, 0, 22.2, 5 + i * 2.5, 1.25, 23.6, F_ALLES, 'lack'); }
+  pritschenwagen(K, 31, 3, false, [0.92, 0.78, 0.2]); gelaendewagen(K, -4.6, 1.4, false, GELB); pritschenwagen(K, 33.6, 21.4, true, [0.86, 0.86, 0.9]);
+  K.ding('fass', 21.6, 0, 6.2, 0, ROT); K.ding('fass', 22.3, 0, 6.5, 0, BLAU); kiste(17, 2.4); kiste(29.4, 16.6); kiste(30.4, 16.7); mkiste(6.6, 15.4, 0, 0, ORANGE); mkiste(34.6, 9.6, 0, 1, BLAU); K.ding('sandsack', 16.4, 0, 22.4, 0, [0.5, 0.45, 0.34]); K.ding('sandsack', 36, 0, 0.8, 0, [0.5, 0.45, 0.34]); kiste(8.2, 2.6); kiste(-1.2, 3.6); K.ding('spule', 28.6, 0, 9.4, 0, HOLZ);
+  for (const [x, z, w, f] of [[9.2, 21.4, 0.3, ROT], [7.4, 21.2, 1.7, BLAU], [-14.4, 1.2, 0.6, DUNKEL], [20.4, 1.6, 2.2, ORANGE], [27, 22.6, 1, BLAU]]) koffer(x, z, 0, w, f);
+  for (const [x, z] of [[-30, 6], [-24.6, 22], [16, 16], [34, 14], [0, 1.6], [-14, 14.6]]) K.dinge.push({ art: 'kegel', p: [x, 0, z], dreh: 0, farbe: ORANGE, s: 1 });
+
+  // ---- Rand des Vorfelds: Lärmschutzwand, dahinter Rollfeld und Mast
+  const mauer = (x0, z0, x1, z1) => { K.quader(x0, -0.5, z0, x1, 4.4, z1, 'beton', GRAU, { fase: 0.04 }).immer = true; };   // Randmauern immer zeichnen: man sieht sie oft nur durch schmale Lücken
+  mauer(-44, -3, -38, 8); mauer(-44, 24.7, -38, 31); mauer(-38, 25, 44, 31); mauer(38, -3, 44, 9.4); mauer(38, 14.6, 44, 31);
+  for (let x = -36; x < 38; x += 4) K.leiste(x, 0, 24.96, x + 2, 0.9, 25.01, 'lack', x % 8 ? GELB : DUNKEL);
+  K.quader(38, -0.5, 9.4, 44, 2.05, 14.6, 'beton', GRAU, { fase: 0.04 }).immer = true; K.unsichtbar(38, 2.05, 9.4, 38.3, 7.2, 14.6, F_ALLES); K.unsichtbar(38, 7.2, 9.4, 38.3, 16, 14.6, F_KOERPER); K.unsichtbar(-38.3, 4.4, -3, -38, 16, 25, F_KOERPER); K.unsichtbar(-38.3, 4.4, 25, 38.3, 16, 25.3, F_KOERPER); K.unsichtbar(38, 4.4, -3, 38.3, 16, 25.3, F_KOERPER); K.unsichtbar(-38.3, 7.2, -25.3, 38.3, 16, -3, F_KOERPER); K.unsichtbar(-38.3, 16, -25.3, 38.3, 16.3, 25.3, F_KOERPER);
+  { const x = -52, z = 36; K.leiste(x - 1.6, 0, z - 1.6, x + 1.6, 13, z + 1.6, 'beton', WEISS); K.leiste(x - 2.6, 13, z - 2.6, x + 2.6, 13.4, z + 2.6, 'beton', GRAU); K.leiste(x - 2.3, 13.4, z - 2.3, x + 2.3, 15.4, z + 2.3, 'plastik', [0.06, 0.09, 0.12]); K.leiste(x - 2.7, 15.4, z - 2.7, x + 2.7, 15.8, z + 2.7, 'beton', GRAU); }
+  K.leiste(-70, 0, 44, 70, 0.01, 44.4, 'plastik', WEISS); for (let x = -66; x < 70; x += 12) K.leiste(x, 0, 50, x + 6, 0.012, 50.5, 'plastik', WEISS);
+
+  K.schild('ABFLUG', 0, 4.9, -15.28, '+z', 2.6, 0.5, 1); K.schild('GEPÄCKAUSGABE', -11, 2.85, -14.98, '+z', 1.9, 0.36, 0); K.schild('KONTROLLE', 9.98, 2.85, -12, '-x', 1.6, 0.36, 0); K.schild('CAFÉ KOMPASS', -26.32, 2.85, -8, '+x', 1.8, 0.36, 1); K.schild('KIOSK', -14.02, 2.75, -6.5, '+x', 1.2, 0.36, 1);
+  K.schild('NUR PERSONAL', -22.6, 1.75, -15.02, '+z', 1.2, 0.34, 2); K.schild('ABFLUG B', 9.98, Y + 2.7, -13.7, '-x', 1.4, 0.36, 0); K.schild('GATE 1', 14, Y + 2.62, -3.02, '-z', 1.2, 0.34, 1); K.schild('FRACHT', -25.28, 4.2, 16.5, '+x', 2.2, 0.5, 0); K.schild('ZUTRITT VERBOTEN', -13.98, Y + 1.7, -22.4, '+x', 1.3, 0.36, 2);
+  K.nebelquellen.push({ p: [0, 3, -9], b: [12, 3, 6], art: 'staub', rate: 5, v: [0.1, 0.02, 0.05] }, { p: [0, 0.5, 12], b: [36, 0.5, 12], art: 'staub', rate: 6, v: [0.6, 0.04, 0.2] });
+
+  // ---- Ausstattung. Verstecke liegen abseits des Wegenetzes: Bots lassen sie liegen
+  K.waffen = [[-2, 0, -9.6], [-32, 0, -6.6], [-19, 0, -4.6], [-24, 0, -19.6], [-2, 0, -20], [16, 0, -5], [30, 0, -8], [16, 0, -19], [30, 0, -21], [-30, Y, -8], [-32, Y, -21], [-5, Y, -20], [20, Y, -9], [30, Y, -20], [14, Y, 4], [16, Y, 12], [-30, 0, 18], [-12, 0, 15], [-5, 0, 10.6], [8, 0, 6], [30, 0, 20], [34, 0, 4]];
+  K.harpune = [32, Y, 12]; K.munition = [[-12.6, 0, -14], [8.6, 0, -4.4], [-36, 0, -17], [-16, 0, -22], [8, 0, -23], [25, 0, -4.6], [36, 0, -18], [-22, Y, -5], [-12.6, Y, -6], [8, Y, -13.6], [36, Y, -6], [-36, Y, 16], [-18, 0, 8.8], [-0.6, 0, 16], [14, 0, 22], [28, 0, 1]];
+  K.westen = [[-9, Y, -17], [26, Y, -22], [-36.4, 0, -23.6], [-14.6, 0, 20.2], [33, 0, 12.4], [20, 0, -22]];
+  K.verstecke = [{ art: 'waffe', waffe: 'kar98', pos: [-19, 0, -11] }, { art: 'weste', pos: [-17, 0, -10.4] }, { art: 'waffe', waffe: 'scharf', pos: [19.5, 3.2, 21] }, { art: 'munition', pos: [19.5, 3.2, 3] }, { art: 'waffe', waffe: 'ak47', pos: [22, 2.05, CX] }, { art: 'weste', pos: [12, 2.05, CX - 0.6] }, { art: 'waffe', waffe: 'granat', pos: [-10, 2.9, -2] }, { art: 'munition', pos: [-5.4, 2.6, 8.2] }];
+  K.starts = [[-32.8, 0, -4.8, -90], [-36, 0, -22.6, -90], [-26.8, 0, -23.9, 180], [-12, 0, -23.6, 180], [7.2, 0, -16.8, 90], [20, 0, -17, 90], [36.6, 0, -17, 90], [35, 0, -9.3, 90], [-36, Y, -5, -90], [-36, Y, -22, -90], [8, Y, -23.6, 90], [36, Y, -13, 90], [36, Y, -20, 90], [-36, 0, 22, -90], [-36, 0, 4, -90], [-24, 0, 23.6, 0], [2, 0, 23.8, 0], [36, 0, 23, 90], [36, 0, 6, 90], [18, 0, 23.6, 0], [-12, 0, 2, 0], [36, Y, 12, 90]];
+  for (const d of K.deko) if (d.art === 'quader') d.fase = 0;
+  // Treppenwangen: geschlossene Seiten, damit niemand neben der Treppe hängen bleibt, und Deckung auf dem Weg nach oben
+  const wange = (ax, q, a0, s, lang, y1, f = DUNKEL) => { for (let i = 0; i < 4; i++) { const a = a0 + s * lang * i / 4, b = a0 + s * lang * (i + 1) / 4, h = y1 * (i + 1) / 4 + 0.95, u = Math.min(a, b), o = Math.max(a, b); if (ax === 'z') K.quader(q - 0.04, 0, u, q + 0.04, h, o, 'plastik', f, F0); else K.quader(u, 0, q - 0.04, o, h, q + 0.04, 'plastik', f, F0); } };
+  wange('z', -11.44, -4.6, -1, 6.2, Y); wange('z', -9.76, -4.6, -1, 6.2, Y); wange('z', 23.96, 20.8, -1, 6.2, Y, WEISS); wange('z', 26.04, 20.8, -1, 6.2, Y, WEISS); wange('z', -32.36, 23, -1, 6.2, Y); wange('z', -34.04, 23, -1, 5.75, Y);
+  wange('x', -23.16, -22, 1, 6.2, Y, GRAU); wange('x', -23.16, 12, 1, 6.2, Y, GRAU); wange('z', 9.96, 18.2, -1, 4.4, 2.05); wange('z', 12.04, 18.2, -1, 4.4, 2.05);
+  // Deckenlicht in allen Räumen: Raster, nur wo Luft ist und eine Decke knapp darüber liegt
+  { const L = K.quaderListe.filter(q => q.flags & F_KOERPER), in_ = (x, y, z) => L.some(q => x > q.b[0] - 0.3 && x < q.b[3] + 0.3 && z > q.b[2] - 0.3 && z < q.b[5] + 0.3 && y > q.b[1] && y < q.b[4]), decke = (x, y, z) => L.some(q => x > q.b[0] && x < q.b[3] && z > q.b[2] && z < q.b[5] && q.b[1] > y - 0.05 && q.b[1] < y + 0.5);
+    for (let x = -35.5; x < 38; x += 5.5) for (const z of [-22, -16.5, -11, -5.5]) for (const y of [Y0 - 0.14, H - 0.14]) { if (in_(x, y, z) || in_(x, y - 1.2, z) || !decke(x, y, z)) continue; K.lampe(x, y, z, [0.96, 0.98, 1.0], 24, 10, { art: 'roehre' }); }
+    for (const [x, z] of [[-36, 12], [-36, 20], [-30, 12], [-28, 21]]) K.lampe(x, x < -34 ? 5.7 : 5.7, z, [1, 0.93, 0.8], 30, 12, { art: 'glocke', kegel: 0.2 });
+    for (const z of [10.5, 14, 18.5, 22.5]) K.lampe(-35.8, Y0 - 0.14, z, [0.96, 0.98, 1.0], 16, 8, { art: 'roehre' });
+    for (let x = X0 + 3; x < X1 - 6; x += 4) K.lampe(x, 5.75, CX, [1, 0.96, 0.9], 11, 6, { art: 'wanne' }); for (let x = X0 + 4; x < X1 - 8; x += 7) K.lampe(x, 3.3, CX, [1, 0.9, 0.75], 5, 4.5, { art: 'wanne' }); }
+  K.kern = [0, 0, -7]; K.klang = 'halle';
+  return K.fertig();
+}
+KARTEN.flug = baueFlughafen;
+
+/* ============================================================================
    5 · WEGPUNKTNETZ – entsteht aus der Geometrie: Raster aller begehbaren Stellen,
    verbunden, wenn ein simulierter Körper wirklich von A nach B kommt.
    ========================================================================== */
@@ -1406,6 +1597,7 @@ const LEERBEFEHL = () => ({ mx: 0, mz: 0, yaw: 0, pitch: 0, schuss: false, ziel:
 
 /* Befehl, von dem nur die Blickrichtung übrig bleibt */
 function nurUmsehen(b, p) { const n = LEERBEFEHL(); n.yaw = b ? b.yaw : p.yaw; n.pitch = b ? b.pitch : p.pitch; if (b?.sicht !== undefined) n.sicht = b.sicht; return n; }
+const ZUFALLSWAFFEN = WAFFEN_FOLGE.filter(w => w !== 'pistole' && w !== 'harpune' && w !== 'gold' && w !== 'dolch');
 class Spiel {
   /* o: { K, netz, modus, set, eigene, limit, zeit (Minuten), teams, teilnehmer:[{name, figur, bot, team}], start } */
   constructor(o) {
@@ -1413,7 +1605,8 @@ class Spiel {
     this.zufall = zufallsquelle(o.start ?? 1); this.limit = o.limit ?? this.modus.limit; if (this.modus.leiter) { this.jeStufe = this.limit; this.limit *= LEITER_WAFFEN.length; } this.zeit = (this.modus.leiter ? REGELN.leiterZeit : o.zeit ?? REGELN.zeit) * 60; this.t = 0; this.schritt = 0; this.vorlauf = o.vorlauf || 0;
     this.ereignisse = []; this.geschosse = []; this.fund = []; this.vorbei = false; this.nachspiel = false; this.sieger = null; this.nummer = 1; this.netzstrom = 1; this.dunkel = false; this.naechsterWechsel = REGELN.hell * 0.6;
     this.stat = { waffen: {}, abschuesse: 0, eigentore: 0, festgehangen: 0, nan: 0, ausserhalb: 0, schuesse: {}, treffer: {} };
-    const S = SETS[o.set ?? 'gemischt']; this.startwaffe = S.start; this.verteileWaffen(S, o); if (o.medikit && !this.modus.einTreffer) this.medikitPlaetze().forEach(p => this.neuerFund({ art: 'medikit', pos: p, fest: true, rueckzeit: FUNDSTUECKE.medikit }));
+    const S = SETS[o.set ?? 'gemischt']; this.startwaffe = S.start; this.verteileWaffen(S, o); if (!this.modus.leiter) for (const v of this.K.verstecke || []) { if (v.art === 'weste' && this.modus.einTreffer) continue; this.neuerFund({ ...v, fest: true, geheim: true, rueckzeit: FUNDSTUECKE[v.art === 'waffe' ? 'waffe' : v.art] * 2 }); }      // Verstecke: abseits der Wege, Bots lassen sie liegen
+    if (o.medikit && !this.modus.einTreffer) this.medikitPlaetze().forEach(p => this.neuerFund({ art: 'medikit', pos: p, fest: true, rueckzeit: FUNDSTUECKE.medikit }));
     this.spieler = o.teilnehmer.map((t, i) => this.neuerSpieler(t, i));
     if (o.modus === 'reserve') this.spieler.forEach(p => { p.leben = this.limit; });
     this.kunde = !!o.kunde;           // true beim Online-Gast: nur Vorhersage, der Gastgeber entscheidet
@@ -1442,7 +1635,7 @@ class Spiel {
   verteileWaffen(S, o) {
     if (this.modus.leiter) { this.startwaffe = LEITER_WAFFEN[0]; this.K.westen.forEach(p => this.neuerFund({ art: 'weste', pos: p, fest: true, rueckzeit: FUNDSTUECKE.weste })); return; }     // Gun Game: Waffen gibt es nur über Abschüsse
     let liste = S.waffen;
-    if (!liste) liste = o.set === 'zufall' ? Array.from({ length: 6 }, () => WAFFEN_FOLGE.filter(w => w !== 'pistole' && w !== 'harpune' && w !== 'gold' && w !== 'dolch')[Math.floor(this.zufall() * 8)]) : (o.eigene || []).filter(w => w !== 'harpune' && w !== 'pistole' && w !== 'gold' && w !== 'dolch');
+    if (!liste) liste = o.set === 'zufall' ? Array.from({ length: 6 }, () => ZUFALLSWAFFEN[Math.floor(this.zufall() * ZUFALLSWAFFEN.length)]) : (o.eigene || []).filter(w => w !== 'harpune' && w !== 'pistole' && w !== 'gold' && w !== 'dolch');
     const nurStart = !liste.length; if (o.set === 'eigen' && nurStart) this.startwaffe = 'pistole';
     const plaetze = this.K.waffen.map((p, i) => [p, i]);
     if (!nurStart) plaetze.forEach(([p, i]) => this.neuerFund({ art: 'waffe', waffe: liste[i % liste.length], pos: p, fest: true, rueckzeit: FUNDSTUECKE.waffe }));
@@ -1725,7 +1918,7 @@ class Spiel {
       if (!f.da) { if (f.zurueck > 0) { f.zurueck -= TAKT; if (f.zurueck <= 0) { f.da = true; this.melde({ t: 'wiederda', pos: f.pos, art: f.art }); } } continue; }
       if (f.ablauf > 0) { f.ablauf -= TAKT; if (f.ablauf <= 0) { f.weg = true; continue; } }
       for (const p of this.spieler) {
-        if (!p.lebt) continue; const dx = p.pos[0] - f.pos[0], dz = p.pos[2] - f.pos[2], dy = f.pos[1] - p.pos[1]; if (f.nicht === p.nr) { if (dx * dx + dz * dz > (FUNDSTUECKE.radius + 0.25) ** 2) f.nicht = undefined; continue; } if (dx * dx + dz * dz > FUNDSTUECKE.radius ** 2 || dy < -0.6 || dy > 2.3) continue;
+        if (!p.lebt) continue; const dx = p.pos[0] - f.pos[0], dz = p.pos[2] - f.pos[2], dy = f.pos[1] - p.pos[1]; if (f.nicht === p.nr) { if (dx * dx + dz * dz > (FUNDSTUECKE.radius + 0.25) ** 2) f.nicht = undefined; continue; } if (dx * dx + dz * dz > FUNDSTUECKE.radius ** 2 || dy < -0.6 || dy > 1.75) continue;
         if (!this.hebeAuf(p, f)) continue;
         if (f.fest) { f.da = false; f.zurueck = f.rueckzeit; } else f.weg = true; break;
       }
@@ -1847,7 +2040,7 @@ class Bot {
     }
     // Bedarf an Fundstücken
     let best = null, bw = 0.12; const arm = Object.keys(p.waffen).filter(w => w !== 'pistole' && w !== 'mine' && s.hatMunition(p, w)).length;
-    for (const f of s.fund) { if (!f.da && f.zurueck > 3) continue; if (f.steckt && f.pos[1] - hier[1] > 2.2) continue; let w = 0;
+    for (const f of s.fund) { if (f.geheim || !f.da && f.zurueck > 3) continue; if (f.steckt && f.pos[1] - hier[1] > 2.2) continue; let w = 0;
       if (f.art === 'medikit') w = p.energie < 35 ? 3 : p.energie < 60 ? 1.8 : p.energie < 85 ? 0.7 : 0; else if (f.art === 'weste') w = p.weste < 50 ? 1.1 : 0; else if (f.art === 'munition') { for (const id in p.waffen) { const D = WAFFEN[id], q = p.waffen[id]; if (id !== 'gold' && q.vorrat !== null && D.vorratMax && q.vorrat + q.mag < D.magazin) w = Math.max(w, 0.8); } }
       else if (!p.waffen[f.waffe]) w = (f.waffe === 'gold' ? 3 : f.waffe === 'harpune' ? 1.5 : f.waffe === 'mine' ? (arm ? 1.7 : 0.25) : 0.35 + WAFFEN[f.waffe].bot[2]) * (arm === 0 ? 3 : arm === 1 ? 1.1 : 0.6); else if (WAFFEN[f.waffe].doppelt && !p.waffen[f.waffe].doppelt) w = 0.7; else if (f.waffe === 'messer' && p.waffen.messer.mag < 3) w = arm < 2 ? 1.4 : 0.6;
       w /= 1 + abst(f.pos) / 9; w *= 0.7 + z() * 0.6; if (this.gemieden === f.id) w = 0; if (w > bw) { bw = w; best = f; } }
@@ -1878,7 +2071,7 @@ class Bot {
           this.neuplan = nah ? 0.3 : 0.7 + this.z() * 0.8; const schwach = !nah && p.energie < 38 || !nah && p.laden > 0.5 || !nah && this.deckungNoetig; this.deckungNoetig = false;
           const kernziel = s.kern && s.kern.traeger < 0 && this.z() < 0.7;
           const unbewaffnet = !Object.keys(p.waffen).some(id => id !== 'pistole' && id !== 'mine' && s.hatMunition(p, id));
-          let fund = null, fd = 16; if (unbewaffnet) for (const f of s.fund) if (f.da && f.art === 'waffe' && f.waffe !== 'mine') { const e = Math.hypot(f.pos[0] - p.pos[0], (f.pos[1] - p.pos[1]) * 2.5, f.pos[2] - p.pos[2]); if (e < fd) { fd = e; fund = f; } }
+          let fund = null, fd = 16; if (unbewaffnet) for (const f of s.fund) if (f.da && !f.geheim && f.art === 'waffe' && f.waffe !== 'mine') { const e = Math.hypot(f.pos[0] - p.pos[0], (f.pos[1] - p.pos[1]) * 2.5, f.pos[2] - p.pos[2]); if (e < fd) { fd = e; fund = f; } }
           if (kernziel) this.gehe(s.kern.pos, 'kern', 3);
           else if (fund && this.z() < 0.8) { this.fundziel = fund; this.gehe(fund.pos, 'holen', 3); }
           else if (schwach && this.z() < st.deckung) { const k = this.suchePunkt(q, false, 8, 3, 30); if (k >= 0) { this.gehe(k, 'deckung', 2.5); this.neuplan = 1.6; } }
@@ -2747,7 +2940,7 @@ class Anlage {
     const licht = this.licht = await berechneLicht(K, texel, { P, N }, melde); U.tLicht.value = licht.tL; U.tRichtung.value = licht.tR; this.entsorgen.push(licht.tL, licht.tR);
     // 3 · Feste Quader mit Lichtkarte
     const fest = new Map(), matLM = material({ LM: 1 }), matVL = material({ VL: 1 }); this.materialien = [matLM, matVL]; this.entsorgen.push(matLM, matVL);
-    K.fest.forEach((q, i) => { if (!q.sichtbar || !q.flaechen) return; const b = q.b, gross = K.festImmer || b[3] - b[0] > 15 || b[5] - b[2] > 15, k = gross ? 'alle' + (b[4] > 3.2 ? 1 : 0) : Math.floor((b[0] + b[3]) / 2 / BLOCK) + '|' + ((b[1] + b[4]) / 2 > 3.2 ? 1 : 0) + '|' + Math.floor((b[2] + b[5]) / 2 / BLOCK); let g = fest.get(k); if (!g) { g = new GeoBauer(); g.LM = []; fest.set(k, g); }
+    K.fest.forEach((q, i) => { if (!q.sichtbar || !q.flaechen) return; const b = q.b, gross = K.festImmer || q.immer || b[3] - b[0] > 15 || b[5] - b[2] > 15, k = gross ? 'alle' + (b[4] > 3.2 ? 1 : 0) : Math.floor((b[0] + b[3]) / 2 / BLOCK) + '|' + ((b[1] + b[4]) / 2 > 3.2 ? 1 : 0) + '|' + Math.floor((b[2] + b[5]) / 2 / BLOCK); let g = fest.get(k); if (!g) { g = new GeoBauer(); g.LM = []; fest.set(k, g); }
       g.stoff(q.stoff, q.farbe, q.emissiv).mass(0.5); const holz = q.stoff === 'holz' && b[3] - b[0] > b[5] - b[2]; const buch = q.stoff === 'buecher', lehm = q.stoff === 'lehm';
       g.quader(...b, q.fase, { sicht: (a, v) => q.flaechen & (1 << (a * 2 + (v > 0 ? 1 : 0))), vNull: buch ? b[1] : 0, vs: buch ? 0.4 * Math.round((b[4] - b[1]) / 0.44) / (b[4] - b[1]) : lehm ? 0.55 : 1, us: lehm ? 0.55 : 1, dreh: holz && false, lm: (a, v, s, t) => { const c = licht.flaechen[i * 6 + a * 2 + (v > 0 ? 1 : 0)]; if (!c) return [0, 0]; return [(c.x + 0.5 + s * (c.w - 1)) / licht.B, (c.y + 0.5 + t * (c.h - 1)) / licht.H]; } }); });
     const neu = (g, m, immer, extra) => { const o = new THREE.Mesh(g, m); o.matrixAutoUpdate = false; this.szene.add(o); this.vorlauf(o, MAT_VOR); this.entsorgen.push(g); if (immer) o.userData.immer = true; this.bloecke.push({ o, immer: !!immer, kugel: g.boundingSphere, ...extra }); return o; };
@@ -2856,6 +3049,24 @@ Object.assign(DING_WUESTE, {
   fels(g, d, z, st) { g.mass(0.5); const r = d.r, h = d.h; for (const [x, y, zz, k, s] of [[0, h * 0.42, 0, 1, 1], [r * 0.5, h * 0.3, r * 0.25, 0.66, 0.9], [-r * 0.42, h * 0.26, -r * 0.3, 0.58, 1.08]]) { st('fels', d.farbe.map(v => v * s)); g.kugel([x, y, zz], r * k, 9, { y: h * 0.58 / r }); } },
   holzstapel(g, d, z, st) { g.mass(1.4); for (const [n, y] of [[4, 0.17], [3, 0.46], [2, 0.75]]) for (let i = 0; i < n; i++) { const zz = (i - (n - 1) / 2) * 0.33, f = 0.75 + z() * 0.4, e = (z() - 0.5) * 0.16; st('holz', d.farbe.map(v => v * f * 0.8)); g.zylinder([-1.28 + e, y, zz], [1.28 + e, y, zz], 0.165, 9); st('holz', d.farbe.map(v => v * 1.25)); for (const s of [-1, 1]) g.zylinder([s * (1.28 + e * s) , y, zz], [s * (1.286 + e * s), y, zz], 0.15, 9); } },
 });
+/* ---- Dinge des Flughafens */
+Object.assign(DING_WUESTE, {
+  koffer(g, d, z, st, q) { const f = d.farbe.map(v => v * (0.8 + z() * 0.4)); st('plastik', f); q(-0.24, 0.04, -0.12, 0.24, 0.68, 0.12, 0.03); st('plastik', f.map(v => v * 0.6)); for (const x of [-0.12, 0.12]) q(x - 0.012, 0.05, -0.125, x + 0.012, 0.67, 0.125, 0.004); st('metall', [0.6, 0.6, 0.62]); g.rohrzug([[-0.1, 0.68, 0], [-0.1, 0.78, 0], [0.1, 0.78, 0], [0.1, 0.68, 0]], 0.012, 5); st('plastik', [0.06, 0.06, 0.06]); for (const x of [-0.18, 0.18]) g.zylinder([x, 0.04, -0.1], [x, 0.04, 0.1], 0.04, 8); },
+  /* Abflugtafel: leuchtet, Zeilen in zwei Farben */
+  anzeige(g, d, z, st, q) { st('plastik', [0.05, 0.05, 0.06]); q(-0.42, -0.75, 0, 0.42, 0.75, 0.05, 0.01); st('plastik', d.farbe, 1.5); q(-0.39, 0.56, 0.05, 0.39, 0.72, 0.056, 0); for (let i = 0; i < 12; i++) { const hell = z() < 0.2; st('plastik', hell ? [1, 0.5, 0.15] : [0.75, 0.85, 1], 1.1); const y = 0.48 - i * 0.1; q(-0.38, y, 0.05, -0.38 + 0.16 + z() * 0.1, y + 0.045, 0.056, 0); q(-0.1, y, 0.05, -0.1 + 0.2 + z() * 0.16, y + 0.045, 0.056, 0); q(0.26, y, 0.05, 0.38, y + 0.045, 0.056, 0); } },
+  kegel(g, d, z, st, q) { st('plastik', d.farbe); g.dreh([0, 0.03, 0], [0, 1, 0], [[0.13, 0], [0.035, 0.5], [0, 0.5]], 12); st('plastik', [1.1, 1.1, 1.1]); g.dreh([0, 0.2, 0], [0, 1, 0], [[0.1, 0], [0.105, 0.002], [0.086, 0.1], [0.08, 0.1]], 12); st('plastik', [0.1, 0.1, 0.1]); q(-0.17, 0, -0.17, 0.17, 0.03, 0.17, 0.005); },
+  rad(g, d, z, st) { st('plastik', [0.08, 0.08, 0.08]); g.dreh([0, 0, -0.12], [0, 0, 1], [[0.2, 0], [0.44, 0], [0.5, 0.04], [0.5, 0.2], [0.44, 0.24], [0.2, 0.24]], 18); st('metall', [0.75, 0.75, 0.78]); g.dreh([0, 0, -0.1], [0, 0, 1], [[0, 0], [0.2, 0], [0.2, 0.2], [0, 0.2]], 12); },
+  gepaeckwagen(g, d, z, st, q) { st('lack', d.farbe); q(-0.95, 0.42, -0.65, 0.95, 0.5, 0.65, 0.01); for (const x of [-0.93, 0.93]) q(x - 0.02, 0.5, -0.65, x + 0.02, 1.2, 0.65, 0.006); q(-0.95, 1.18, -0.65, 0.95, 1.22, 0.65, 0.006); st('metall', [0.5, 0.5, 0.52]); g.zylinder([0.95, 0.45, 0], [1.25, 0.45, 0], 0.025, 6); st('plastik', [0.08, 0.08, 0.08]); for (const x of [-0.7, 0.7]) for (const s of [-1, 1]) g.dreh([x, 0.2, s * 0.6 - 0.06], [0, 0, 1], [[0.08, 0], [0.2, 0], [0.2, 0.12], [0.08, 0.12]], 12); for (let i = 0; i < 4; i++) { const f = [[0.16, 0.34, 0.72], [0.82, 0.18, 0.12], [0.3, 0.32, 0.36], [0.96, 0.46, 0.1]][z() * 4 | 0]; st('plastik', f); q(-0.8 + i * 0.42, 0.5, -0.5 + z() * 0.2, -0.5 + i * 0.42, 0.5 + 0.4 + z() * 0.25, 0.3 + z() * 0.2, 0.02); } },
+  triebwerk(g, d, z, st) { st('plastik', d.farbe); g.dreh([-2.2, 0, 0], [1, 0, 0], [[0.78, 0], [1.0, 0.25], [1.02, 2.6], [0.8, 4.2], [0.5, 4.4], [0.5, 4.2], [0.72, 2.6], [0.86, 0.3], [0.78, 0]], 20, { glatt: true }); st('metall', [0.25, 0.26, 0.28]); g.dreh([-1.9, 0, 0], [1, 0, 0], [[0, 0], [0.86, 0], [0.86, 0.04], [0, 0.04]], 20); g.dreh([-2.1, 0, 0], [1, 0, 0], [[0, 0], [0.2, 0.3], [0, 0.3]], 12); st('lack', d.farbe.map(v => v * 0.8)); g.quader(-1.2, 0.9, -0.12, 1.8, 1.1, 0.12, 0.02); },
+  /* Rumpf: Ring aus Flächen um die Längsachse x, innen und außen sichtbar, Türen und Luken ausgespart. d.p = [0, Achshöhe, Achse z] */
+  flugzeug(g, d, z, st) {
+    const N = 32, R = d.r, P = (x, w, r) => [x, Math.sin(w) * r, Math.cos(w) * r], offen = (x, w) => d.loecher.some(([a, b, u, v]) => { if (x < a || x > b) return false; let e = w; while (e < u - 1e-6) e += Math.PI * 2; while (e > u + Math.PI * 2) e -= Math.PI * 2; return e <= v; }); g.mass(0.25);
+    for (let x = d.x0; x < d.x1 - 0.01; x += 1) { const xb = Math.min(d.x1, x + 1); for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, b = (i + 1) / N * Math.PI * 2, m = (a + b) / 2; let w = m; if (w > Math.PI * 1.5) w -= Math.PI * 2; if (offen(x + 0.5, w)) continue;
+      const band = Math.sin(m) > -0.16 && Math.sin(m) < 0.02; for (const [r, s] of [[R, 1], [R - 0.07, -1]]) { st('plastik', s > 0 ? (band ? d.streifen : Math.sin(m) < -0.55 ? d.farbe.map(v => v * 0.8) : d.farbe) : [0.86, 0.87, 0.9]); g.passend4(...[[x, a], [xb, a], [xb, b], [x, b]].map(([X, W]) => g.punkt(...P(X, W, r), 0, Math.sin(W) * s, Math.cos(W) * s, X, W * R))); } } }
+    st('plastik', d.farbe); g.dreh([d.x0, 0, 0], [-1, 0, 0], [[R, 0], [R * 0.93, 1.0], [R * 0.72, 2.2], [R * 0.4, 3.2], [R * 0.12, 3.75], [0, 3.8]], N, { glatt: true }); st('plastik', [0.05, 0.07, 0.1]); for (const s of [-1, 1]) g.passend4(...[[d.x0 - 1.5, 0.75, s * 2.18], [d.x0 - 2.4, 0.75, s * 1.62], [d.x0 - 2.3, 1.35, s * 1.36], [d.x0 - 1.5, 1.45, s * 1.86]].map(p => g.punkt(p[0], p[1] + 0.03, p[2] + s * 0.03, -0.4, 0.5, s * 0.77, p[0], p[1])));
+    st('plastik', d.streifen); g.profil([[-0.16, R - 0.2], [-0.12, R + 5.6], [0.12, R + 5.6], [0.16, R - 0.2]], d.x1 - 6.4, d.x1 - 2.2, 0.02); st('plastik', d.farbe); g.quader(d.x1 - 5.6, 0.5, -6.5, d.x1 - 2.6, 0.72, 6.5, 0.05);
+  },
+});
 
 /* ============================================================================
    12b · LEBEN – was sich auf den Karten bewegt oder herumliegt
@@ -2867,6 +3078,7 @@ const KLEINZEUG = {
   gewaechs: { n: 760, arten: [['laub', 8], ['stein', 3], ['tonscherbe', 3], ['zweig', 3], ['erdklumpen', 3]], farbe: [0.75, 0.66, 0.55] },
   archiv: { n: 520, arten: [['zettel', 8], ['stein', 1], ['stift', 2], ['fetzen', 5], ['buch', 1]], farbe: [0.6, 0.6, 0.58] },
   tukan: { n: 1500, arten: [['laub', 8], ['stein', 5], ['zweig', 4], ['erdklumpen', 3], ['stroh', 2]], farbe: [0.9, 0.72, 0.5] },
+  flug: { n: 1100, arten: [['zettel', 6], ['fetzen', 4], ['stein', 3], ['scherbe', 3], ['schraube', 2], ['stift', 1]], farbe: [0.7, 0.72, 0.75] },
   duenen: { n: 1000, arten: [['stein', 9], ['tonscherbe', 3], ['stroh', 4], ['zweig', 2], ['laub', 2]], farbe: [1.5, 1.27, 0.98] },
 };
 const KLEINTEIL = {
@@ -3319,6 +3531,31 @@ const WAFFENBAU = {
     s.stoff('metall', [0.6, 0.58, 0.55]).quader(0.0185, 0.048, -0.060, 0.0218, 0.064, 0.006, 0.001); s.stoff('metall', ST).zylinder([0.019, 0.072, 0.020], [0.040, 0.072, 0.020], 0.0055, 10, 0.001);
     m.stoff('plastik', [0.62, 0.30, 0.07]).profil([[-0.052, 0.016], [-0.050, -0.050], [-0.068, -0.120], [-0.110, -0.106], [-0.104, -0.044], [-0.112, 0.016]], -0.0120, 0.0120, 0.003); m.stoff('plastik', [0.45, 0.2, 0.05]); for (let i = 0; i < 3; i++) for (const x of [-1, 1]) m.quader(x * 0.0120 - 0.0008, -0.078, -0.066 - i * 0.012, x * 0.0120 + 0.0008, 0.004, -0.061 - i * 0.012, 0.0004); m.stoff('plastik', PL).profil([[-0.066, -0.116], [-0.070, -0.128], [-0.114, -0.113], [-0.109, -0.102]], -0.0140, 0.0140, 0.003);
   },
+  /* Schweres Sturmgewehr: Holzschaft, Blechgehäuse, gebogenes Magazin, Gasrohr über dem Lauf */
+  ak47(T) {
+    const g = T.koerper.mass(4), s = T.verschluss.mass(4), m = T.magazin.mass(4), H = [0.84, 0.42, 0.22], B = [0.12, 0.125, 0.135];
+    g.stoff('holz', H).profil([[0.022, 0.014], [0.034, -0.006], [0.046, -0.068], [0.034, -0.076], [0.004, -0.070], [-0.013, -0.010], [-0.016, 0.014]], -0.0140, 0.0140, 0.005);
+    g.stoff('metall', B).profil([[0.110, 0.020], [0.110, 0.066], [0.060, 0.076], [-0.150, 0.076], [-0.150, 0.030], [-0.120, 0.014], [0.030, 0.014]], -0.0170, 0.0170, 0.003); g.stoff('metall', STD).profil([[0.100, 0.070], [0.084, 0.089], [-0.118, 0.089], [-0.142, 0.074]], -0.0158, 0.0158, 0.004); for (const z of [0.05, -0.02, -0.09]) g.quader(-0.0162, 0.078, z - 0.004, 0.0162, 0.0895, z + 0.004, 0.001);
+    g.stoff('metall', B).quader(-0.008, 0.086, -0.176, 0.008, 0.098, -0.140, 0.002); g.quader(-0.0085, 0.098, -0.146, -0.0025, 0.104, -0.141, 0.0005); g.quader(0.0025, 0.098, -0.146, 0.0085, 0.104, -0.141, 0.0005);
+    g.stoff('holz', H).profil([[-0.150, 0.024], [-0.150, 0.062], [-0.312, 0.060], [-0.320, 0.048], [-0.312, 0.030]], -0.0200, 0.0200, 0.006); g.stoff('holz', H.map(v => v * 0.9)).profil([[-0.180, 0.066], [-0.180, 0.093], [-0.296, 0.091], [-0.300, 0.066]], -0.0135, 0.0135, 0.005); g.stoff('holz', H.map(v => v * 0.5)); for (const x of [-1, 1]) g.quader(x * 0.0200 - 0.0008, 0.036, -0.290, x * 0.0200 + 0.0008, 0.052, -0.180, 0.0004);
+    g.stoff('metall', B).zylinder([0, 0.082, -0.296], [0, 0.082, -0.404], 0.0078, 12); g.quader(-0.0095, 0.046, -0.418, 0.0095, 0.092, -0.400, 0.003); g.zylinder([0, 0.056, -0.318], [0, 0.056, -0.548], 0.0085, 14, 0.001); g.dreh([0, 0.056, -0.546], [0, 0, -1], [[0.0085, 0], [0.0115, 0.003], [0.0115, 0.026], [0.0098, 0.034], [0.0055, 0.034], [0.0055, 0.02]], 16); g.zylinder([0, 0.0405, -0.318], [0, 0.0405, -0.535], 0.0028, 6);
+    g.quader(-0.0075, 0.050, -0.524, 0.0075, 0.070, -0.508, 0.002); g.quader(-0.0014, 0.070, -0.518, 0.0014, 0.1035, -0.514, 0.0004); for (const x of [-1, 1]) g.quader(x * 0.0075 - 0.0012, 0.070, -0.522, x * 0.0075 + 0.0012, 0.100, -0.510, 0.0006);
+    g.stoff('metall', B).rohrzug([[0, 0.014, -0.046], [0, -0.012, -0.044], [0, -0.013, -0.018], [0, -0.004, -0.012]], 0.0034, 6); g.stoff('metall', ST).quader(-0.0028, -0.007, -0.034, 0.0028, 0.013, -0.027, 0.0012); g.stoff('metall', STD).quader(0.0170, 0.030, -0.030, 0.0190, 0.040, 0.060, 0.0006);
+    g.stoff('holz', H).profil([[0.108, 0.026], [0.108, 0.064], [0.200, 0.058], [0.328, 0.044], [0.334, 0.034], [0.330, -0.052], [0.310, -0.056], [0.200, 0.002]], -0.0160, 0.0160, 0.006); g.stoff('metall', B).profil([[0.328, 0.046], [0.340, 0.042], [0.338, -0.058], [0.324, -0.056]], -0.0170, 0.0170, 0.003);
+    s.stoff('metall', [0.6, 0.58, 0.55]).quader(0.0165, 0.052, -0.070, 0.0188, 0.066, 0.004, 0.001); s.stoff('metall', ST).zylinder([0.017, 0.060, -0.030], [0.040, 0.060, -0.030], 0.0052, 10, 0.001);
+    m.stoff('metall', B).profil([[-0.056, 0.018], [-0.050, -0.040], [-0.060, -0.094], [-0.086, -0.150], [-0.130, -0.130], [-0.108, -0.084], [-0.100, -0.038], [-0.108, 0.018]], -0.0120, 0.0120, 0.003); m.stoff('metall', STD); for (const [z, y] of [[-0.078, -0.03], [-0.082, -0.07], [-0.096, -0.108]]) for (const x of [-1, 1]) m.quader(x * 0.0120 - 0.0008, y - 0.004, z - 0.024, x * 0.0120 + 0.0008, y + 0.004, z + 0.024, 0.0004);
+  },
+  /* Repetiergewehr: durchgehender Holzschaft, Kammerstängel, offene Visierung, Bodenplatte statt Magazin */
+  kar98(T) {
+    const g = T.koerper.mass(4), s = T.verschluss.mass(4), m = T.magazin.mass(4), H = [0.66, 0.36, 0.19], B = [0.13, 0.135, 0.145];
+    g.stoff('holz', H).profil([[0.036, 0.018], [0.060, -0.004], [0.066, -0.052], [0.044, -0.064], [0.010, -0.052], [-0.016, -0.008], [-0.018, 0.018]], -0.0150, 0.0150, 0.006); g.profil([[0.034, 0.012], [0.040, 0.052], [0.110, 0.046], [0.270, 0.036], [0.280, 0.028], [0.276, -0.074], [0.258, -0.080], [0.110, -0.012], [0.060, -0.006]], -0.0175, 0.0175, 0.007); g.stoff('metall', B).profil([[0.274, 0.036], [0.290, 0.032], [0.286, -0.080], [0.270, -0.078]], -0.0185, 0.0185, 0.004);
+    g.stoff('holz', H).profil([[0.042, 0.010], [0.042, 0.052], [-0.500, 0.050], [-0.508, 0.038], [-0.500, 0.026], [-0.150, 0.008]], -0.0185, 0.0185, 0.006); g.stoff('holz', H.map(v => v * 0.9)).profil([[-0.200, 0.052], [-0.200, 0.076], [-0.398, 0.072], [-0.402, 0.052]], -0.0130, 0.0130, 0.005);
+    g.stoff('metall', B).zylinder([0, 0.066, 0.062], [0, 0.066, -0.150], 0.0135, 16, 0.002); g.zylinder([0, 0.066, -0.150], [0, 0.066, -0.700], 0.0095, 16, 0, 0.0078); g.stoff('metall', STD).quader(-0.0205, 0.022, -0.410, 0.0205, 0.080, -0.396, 0.003); g.quader(-0.0200, 0.022, -0.506, 0.0200, 0.062, -0.492, 0.003); g.zylinder([0, 0.032, -0.506], [0, 0.032, -0.566], 0.0028, 6);
+    g.stoff('metall', B).quader(-0.006, 0.073, -0.674, 0.006, 0.082, -0.652, 0.002); g.quader(-0.0012, 0.082, -0.666, 0.0012, 0.0965, -0.661, 0.0003); g.ring([0, 0.090, -0.663], [0, 0, 1], 0.0105, 0.0011, 14, 5); g.quader(-0.009, 0.079, -0.205, 0.009, 0.087, -0.150, 0.002); g.quader(-0.009, 0.087, -0.160, -0.002, 0.094, -0.155, 0.0004); g.quader(0.002, 0.087, -0.160, 0.009, 0.094, -0.155, 0.0004);
+    g.stoff('metall', B).rohrzug([[0, 0.010, -0.056], [0, -0.016, -0.050], [0, -0.018, -0.022], [0, -0.006, -0.012]], 0.0036, 6); g.stoff('metall', ST).quader(-0.0030, -0.010, -0.038, 0.0030, 0.012, -0.030, 0.0015);
+    s.stoff('metall', [0.7, 0.68, 0.64]).zylinder([0, 0.066, 0.104], [0, 0.066, 0.040], 0.0098, 14, 0.001); s.rohrzug([[0.008, 0.066, 0.078], [0.036, 0.052, 0.081], [0.050, 0.036, 0.084]], 0.0046, 8); s.kugel([0.052, 0.034, 0.085], 0.0100, 12); s.stoff('metall', B).quader(-0.003, 0.074, 0.094, 0.003, 0.089, 0.103, 0.001);
+    m.stoff('metall', B).profil([[-0.020, 0.010], [-0.022, -0.012], [-0.102, -0.010], [-0.106, 0.010]], -0.0110, 0.0110, 0.003);
+  },
   schrot(T) {
     const g = T.koerper.mass(4), s = T.verschluss.mass(4), m = T.magazin.mass(4), H = [0.92, 0.55, 0.36];
     g.stoff('holz', H).profil([[0.036, 0.018], [0.060, -0.004], [0.066, -0.052], [0.044, -0.064], [0.010, -0.052], [-0.016, -0.008], [-0.018, 0.018]], -0.0150, 0.0150, 0.006); g.profil([[0.034, 0.012], [0.040, 0.052], [0.110, 0.046], [0.270, 0.036], [0.280, 0.028], [0.276, -0.074], [0.258, -0.080], [0.110, -0.012], [0.060, -0.006]], -0.0175, 0.0175, 0.007); g.stoff('plastik', [0.10, 0.04, 0.03]).profil([[0.274, 0.036], [0.292, 0.032], [0.288, -0.080], [0.270, -0.078]], -0.0185, 0.0185, 0.005);
@@ -3395,6 +3632,8 @@ const HALTUNGEN = {
   doppelt: halt({ mL: new THREE.Matrix4(), drehung: 0, wange: 0, senk: -0.15, quer: 0, nah: [0.17, -0.18, -0.30], ziel: [0.17, -0.18, -0.30], muendung: [0, 0.056, -0.23], ego: [0.155, -0.165, -0.38], egoZiel: 0.11, egoZ: -0.34 }),
   gewehr: halt({ mL: vorn(0.026, -0.235), muendung: [0, 0.056, -0.565], ego: [0.12, -0.175, -0.30], egoZiel: 0.128, egoZ: -0.22 }),
   schrot: halt({ mL: vorn(0.012, -0.295), muendung: [0, 0.066, -0.565], ego: [0.12, -0.155, -0.31], egoZiel: 0.0845, egoZ: -0.24 }),
+  ak47: halt({ mL: vorn(0.026, -0.235), muendung: [0, 0.056, -0.585], ego: [0.12, -0.175, -0.30], egoZiel: 0.1035, egoZ: -0.22 }),
+  kar98: halt({ mL: vorn(0.012, -0.27), muendung: [0, 0.066, -0.71], ego: [0.12, -0.165, -0.32], egoZiel: 0.0965, egoZ: -0.24 }),
   scharf: halt({ mL: vorn(0.012, -0.235), muendung: [0, 0.066, -0.75], ego: [0.12, -0.175, -0.32], egoZiel: 0.118, egoZ: -0.24 }),
   granat: halt({ faust: true, mL: faust(0, -0.012, -0.160), muendung: [0, 0.074, -0.29], ego: [0.125, -0.175, -0.33], egoZiel: 0.132, egoZ: -0.30 }),
   dolch: halt({ mR: drehM(0.55, 0, 0, 0, 0, 0), mL: drehM(0.2, 0.5, 0.3, -0.20, -0.10, 0.10), drehung: -0.15, wange: 0, senk: 0.25, quer: 0.1, nah: [0.20, -0.06, -0.30], ziel: [0.18, 0.02, -0.30], muendung: [0, 0, -0.25], ego: [0.15, -0.12, -0.38], egoZiel: 0.10, egoZ: -0.36, einhand: true }),
@@ -3455,7 +3694,7 @@ class Effekte {
   spur(a, b, laut, gold) { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d); if (l < 1.5) return; const s = 0.15 + Math.random() * 0.3, L = Math.min(l * (1 - s), 9); this.teil(T_SPUR, a.map((v, i) => v + d[i] * s), d.map(v => v / l * L), { l: gold ? 0.13 : 0.055, s0: gold ? 0.022 : 0.011, f: gold ? [7, 4.8, 1.1] : [3.4, 2.4, 1.3], a: laut ? 1 : 0.35 }); }
   muendung(p, d, waffe) { if (waffe === 'leise') { this.teil(T_RAUCH, p, [d[0], d[1] + 0.2, d[2]], { l: 0.5, s0: 0.03, s1: 0.16, f: this.hell(p).map(v => v * 0.8 + 0.02), a: 0.16, zieh: 3 }); this.licht(p, [0.5, 0.35, 0.2], 3, 0.05); return; } const gr = waffe === 'schrot' || waffe === 'scharf' || waffe === 'granat' || waffe === 'gold' ? 1.5 : 1;
     this.teil(T_BLITZ, p.map((v, i) => v + d[i] * 0.06), [0, 0, 0], { l: 0.045, s0: 0.15 * gr, s1: 0.22 * gr, f: [7, 4.6, 2.2], a: 1 }); this.teil(T_BLITZ, p.map((v, i) => v + d[i] * 0.02), [0, 0, 0], { l: 0.03, s0: 0.06 * gr, s1: 0.09 * gr, f: [14, 11, 7], a: 1 }); for (let i = 0; i < Math.ceil(3 * gr * this.menge); i++) this.teil(T_FUNKE, p, d.map(v => v * (5 + Math.random() * 6) + (Math.random() - 0.5) * 3), { l: 0.07 + Math.random() * 0.08, s0: 0.004, f: [8, 5, 2], g: 4 }); this.licht(p.map((v, i) => v + d[i] * 0.3), [9 * gr, 6 * gr, 3 * gr], 8.5, 0.07); const h = this.hell(p); if (Math.random() < 0.6 * this.menge) this.teil(T_RAUCH, p.map((v, i) => v + d[i] * 0.12), [d[0] * 1.4, d[1] * 1.4 + 0.25, d[2] * 1.4], { l: 0.7 + Math.random() * 0.4, s0: 0.05, s1: 0.30 * gr, f: h.map(v => v * 0.75 + 0.02), a: 0.13, zieh: 3 }); }
-  huelse(p, r, waffe) { const h = this.huelsen[this.hZeiger]; this.hZeiger = (this.hZeiger + 1) % 48; h.l = 3; h.p.set(...p); h.v.set(r[0] * (1.4 + Math.random()), 1.6 + Math.random() * 0.8, r[2] * (1.4 + Math.random())); h.r.set(Math.random() * 6, Math.random() * 6, 0); h.w.set(12 + Math.random() * 20, 9, 5); h.s = waffe === 'schrot' ? 2.2 : waffe === 'scharf' || waffe === 'gewehr' ? 1.5 : 1; const W = this.anlage.K.welt, t = W.strahl(p[0], p[1], p[2], 0, -1, 0, 12, F_KOERPER); h.y = t < 0 ? -99 : p[1] - t + 0.006; }
+  huelse(p, r, waffe) { const h = this.huelsen[this.hZeiger]; this.hZeiger = (this.hZeiger + 1) % 48; h.l = 3; h.p.set(...p); h.v.set(r[0] * (1.4 + Math.random()), 1.6 + Math.random() * 0.8, r[2] * (1.4 + Math.random())); h.r.set(Math.random() * 6, Math.random() * 6, 0); h.w.set(12 + Math.random() * 20, 9, 5); h.s = waffe === 'schrot' ? 2.2 : waffe === 'scharf' || waffe === 'gewehr' || waffe === 'ak47' || waffe === 'kar98' ? 1.5 : 1; const W = this.anlage.K.welt, t = W.strahl(p[0], p[1], p[2], 0, -1, 0, 12, F_KOERPER); h.y = t < 0 ? -99 : p[1] - t + 0.006; }
   einschlag(p, achse, vz, art, waffe) {
     const n = [0, 0, 0]; n[achse] = vz; const h = this.hell([p[0] + n[0] * 0.2, p[1] + n[1] * 0.2, p[2] + n[2] * 0.2]), z = Math.random, m = this.menge, streu = (k, v) => [n[0] * v + (z() - 0.5) * k, n[1] * v + (z() - 0.5) * k, n[2] * v + (z() - 0.5) * k];
     if (art === 'wasser') { this.platsch(p); return; }
@@ -3651,6 +3890,7 @@ function schussKlang(o) { return klangPuffer(o.d, (t, r, s) => { const knall = h
 function erzeugeKlaenge() {
   const K = {}, r = (d, f, z) => klangPuffer(d, f, z), glocke = (t, f, k) => Math.sin(6.283 * f * t) * hx(t, k);
   K.s_pistole = schussKlang({ d: 0.55, hell: 1800, kn: 60, k: 0.9, tief: 1500, ko: 24, b: 0.8, f0: 190, f1: 70, st: 26, s: 0.8, n: 0.6, m: 0.06, z: 1 }); K.s_mp = schussKlang({ d: 0.36, hell: 2200, kn: 75, k: 0.85, tief: 1900, ko: 34, b: 0.7, f0: 210, f1: 90, st: 36, s: 0.6, n: 0.4, m: 0.035, z: 2 }); K.s_gewehr = schussKlang({ d: 0.6, hell: 1500, kn: 50, k: 1.0, tief: 1300, ko: 20, b: 1.0, f0: 170, f1: 62, st: 22, s: 0.9, n: 0.8, m: 0.05, z: 3 });
+  K.s_ak47 = schussKlang({ d: 0.62, hell: 1250, kn: 46, k: 1.05, tief: 1050, ko: 17, b: 1.2, f0: 150, f1: 55, st: 19, s: 1.05, n: 0.9, m: 0.055, z: 61 }); K.s_kar98 = schussKlang({ d: 1.3, hell: 1450, kn: 42, k: 1.2, tief: 1100, ko: 11, b: 1.15, f0: 170, f1: 50, st: 15, s: 1.1, n: 1.6, m: 0.55, z: 62 });
   K.s_schrot = schussKlang({ d: 1.0, hell: 1100, kn: 34, k: 1.0, tief: 900, ko: 12, b: 1.4, f0: 130, f1: 44, st: 12, s: 1.2, n: 1.2, m: 0.42, z: 4 }); K.s_scharf = schussKlang({ d: 1.4, hell: 1300, kn: 40, k: 1.2, tief: 1000, ko: 10, b: 1.2, f0: 160, f1: 46, st: 14, s: 1.1, n: 1.8, m: 0.65, z: 5 }); K.s_granat = schussKlang({ d: 0.6, hell: 700, kn: 60, k: 0.4, tief: 480, ko: 18, b: 1.5, f0: 150, f1: 62, st: 16, s: 1.3, n: 0.3, m: 0.16, z: 6 });
   K.s_leise = r(0.26, (t, n, s) => (hp(s, 'a', tp(s, 'b', n, 2600), 500) * hx(t, 42) * 0.8 + Math.sin(6.283 * 130 * t) * hx(t, 50) * 0.4 + hp(s, 'c', n, 4000) * hx(t - 0.045, 200) * (t > 0.045 ? 0.3 : 0)) * 0.7, 7); K.s_messer = r(0.24, (t, n, s) => { const f = 700 + 1800 * Math.sin(Math.min(1, t / 0.18) * Math.PI); return hp(s, 'a', tp(s, 'b', n, f), f * 0.5) * Math.sin(Math.min(1, t / 0.2) * Math.PI) * 0.5; }, 8); K.s_mine = K.s_messer; K.s_harpune = r(0.8, (t, n, s) => (tp(s, 'a', n, 3200) * hx(t, 14) * 0.7 + Math.sin(6.283 * (90 + 160 * hx(t, 20)) * t) * hx(t, 18) + glocke(t, 1240, 9) * 0.12 + glocke(t, 1873, 11) * 0.08) * 0.74, 9);
   K.explosion = r(2.2, (t, n, s) => Math.tanh((tp(s, 'a', n, 260 + 1600 * hx(t, 14)) * hx(t, 2.6) * 6 + Math.sin(6.283 * (34 * t + 50 * (1 - hx(t, 9)) / 9)) * hx(t, 4) * 1.3 + hp(s, 'b', n, 2200) * hx(t, 30)) * 1.2) * 0.95, 10);
@@ -3690,6 +3930,7 @@ const MUSIK = {
   gewaechs: { bpm: 84, grund: 130.8, folge: [[0, 4, 9, 14], [-3, 4, 9, 11], [5, 9, 12, 16], [-5, 2, 11, 14]], leiter: [0, 2, 4, 7, 9, 11, 14], dichte: 0.55, bass: 'schritt', schlag: 2, farbe: 1700, huelle: 1.2 },
   archiv:   { bpm: 68, grund: 82.4, folge: [[0, 6, 10, 13], [1, 8, 13, 17], [-2, 4, 10, 15], [-1, 6, 11, 13]], leiter: [0, 1, 4, 6, 8, 10, 13], dichte: 0.34, bass: 'lang', schlag: 3, farbe: 760, huelle: 2.8 },
   tukan:    { bpm: 104, grund: 146.8, folge: [[0, 4, 7, 11], [5, 9, 12, 16], [-3, 4, 9, 12], [2, 5, 9, 14]], leiter: [0, 2, 4, 7, 9, 12, 14], dichte: 0.5, bass: 'schritt', schlag: 2, farbe: 1900, huelle: 1.1 },
+  flug:     { bpm: 112, grund: 92.5, folge: [[0, 7, 10, 15], [-2, 5, 10, 14], [3, 7, 10, 17], [-4, 3, 8, 12]], leiter: [0, 2, 3, 7, 8, 10, 12], dichte: 0.44, bass: 'puls', schlag: 1, farbe: 1300, huelle: 1.4 },
   duenen:   { bpm: 90, grund: 110.0, folge: [[0, 7, 12, 16], [1, 5, 8, 13], [-2, 5, 10, 13], [0, 4, 7, 12]], leiter: [0, 1, 4, 5, 7, 8, 12], dichte: 0.46, bass: 'schritt', schlag: 2, farbe: 1400, huelle: 1.5 },
 };
 class Ton {
@@ -3857,7 +4098,7 @@ class Oberflaeche {
     this.app.netz.ende();
     const z = el('i', { class: 'zeiger' }), p = [['Schnelles Gefecht', () => this.app.schnell()], ['Runde aufbauen', () => this.aufstellung()], ['Online spielen', () => this.online()], ['Figur laden', () => this.figurLaden()], ['Statistik', () => this.statistik(() => this.haupt())], ['Einstellungen', () => this.einstellungen(() => this.haupt())], ['Steuerung', () => this.steuerung(() => this.haupt())]];
     const l = el('nav', { class: 'skala', 'aria-label': 'Hauptmenü' }, z, p.map(([t, f], i) => { const b = el('button', { type: 'button', 'data-start': !i, onclick: () => { this.klang('menueok'); f(); } }, t); const hin = () => { z.style.top = b.offsetTop + b.offsetHeight / 2 + 'px'; }; b.addEventListener('focus', () => { hin(); this.klang(); }); b.addEventListener('mouseenter', () => b.focus({ preventScroll: true })); return b; }));
-    this.app.buehneZeigen('haupt'); this.zeige(el('div', { class: 'schirm haupt' }, el('div', { class: 'marke' }, el('h1', {}, 'Funkstille'), el('p', {}, 'Vier Bergungsteams, fünf verlassene Orte. Arena-Gefecht für 1 bis 4 Leute an einem Gerät oder online, mit Bots für die freien Plätze.')), l, this.padZeile()), 'haupt');
+    this.app.buehneZeigen('haupt'); this.zeige(el('div', { class: 'schirm haupt' }, el('div', { class: 'marke' }, el('h1', {}, 'Funkstille'), el('p', {}, 'Vier Bergungsteams, sechs verlassene Orte. Arena-Gefecht für 1 bis 4 Leute an einem Gerät oder online, mit Bots für die freien Plätze.')), l, this.padZeile()), 'haupt');
   }
   padZeile() { const n = [...this.app.ein.pads.keys()]; return el('div', { class: 'fuss', id: 'padzeile' }, el('span', {}, n.length ? n.map(i => `Gamepad ${i + 1}: ${this.app.ein.padName(i)}`).join(' · ') : 'Gamepad: zum Anmelden eine Taste drücken')); }
   padsNeu() { const z = $('#padzeile', this.m); if (z) z.replaceWith(this.padZeile()); if (this.name === 'aufstellung') this.aufstellung(); if (this.name === 'warteraum') this.warteraum(); }
@@ -4008,7 +4249,7 @@ class Oberflaeche {
 /* Grundriss aus den echten Kartendaten */
 function zeichneGrundriss(c, id) {
   const { K } = ladeKarte(id), g = c.getContext('2d'), I = K.innen, s = Math.min((c.width - 24) / (I[3] - I[0]), (c.height - 24) / (I[5] - I[2])), ox = c.width / 2 - (I[0] + I[3]) / 2 * s, oz = c.height / 2 - (I[2] + I[5]) / 2 * s, r = (b, f) => { g.fillStyle = f; g.fillRect(ox + b[0] * s, oz + b[2] * s, Math.max(1, (b[3] - b[0]) * s), Math.max(1, (b[5] - b[2]) * s)); };
-  const ton = { gezeiten: ['#1d3a42', '#4f8790', '#cfe3e2'], gewaechs: ['#2f3a1e', '#8a8f4a', '#ffd9a0'], archiv: ['#2e2018', '#8a5a38', '#f0cf9a'], duenen: ['#4a3a24', '#a57f4e', '#f3deb4'], tukan: ['#3c4a26', '#b0764c', '#f2e4c8'] }[id]; g.fillStyle = '#0c1517'; g.fillRect(0, 0, c.width, c.height); r(I, ton[0]); if (K.festImmer) { g.beginPath(); g.rect(ox + I[0] * s - 5, oz + I[2] * s - 5, (I[3] - I[0]) * s + 10, (I[5] - I[2]) * s + 10); g.clip(); }
+  const ton = { gezeiten: ['#1d3a42', '#4f8790', '#cfe3e2'], gewaechs: ['#2f3a1e', '#8a8f4a', '#ffd9a0'], archiv: ['#2e2018', '#8a5a38', '#f0cf9a'], duenen: ['#4a3a24', '#a57f4e', '#f3deb4'], tukan: ['#3c4a26', '#b0764c', '#f2e4c8'], flug: ['#30343c', '#7f8794', '#e8ecf2'] }[id]; g.fillStyle = '#0c1517'; g.fillRect(0, 0, c.width, c.height); r(I, ton[0]); if (K.festImmer) { g.beginPath(); g.rect(ox + I[0] * s - 5, oz + I[2] * s - 5, (I[3] - I[0]) * s + 10, (I[5] - I[2]) * s + 10); g.clip(); }
   const q = K.fest.filter(q => q.flags & F_KOERPER && q.b[3] - q.b[0] < 60).sort((a, b) => a.b[4] - b.b[4]); g.globalAlpha = 0.42; for (const x of q) if (x.b[4] > 2.8 && x.b[4] < 4.5 && x.b[1] > 2.5) r(x.b, ton[1]); g.globalAlpha = 1; for (const x of q) { const h = x.b[4]; if (x.b[1] < 1 && h > 0.5 && h < 9 && x.b[4] - x.b[1] < 9 && x.stoff !== 'glas') r(x.b, h > 2.2 ? ton[2] : ton[1]); } for (const [x0, z0, x1, z1] of K.wasser) r([x0, 0, z0, x1, 0, z1], '#2f6f86'); g.fillStyle = '#ff5a36'; for (const p of K.waffen) { g.beginPath(); g.arc(ox + p[0] * s, oz + p[2] * s, 4, 0, 7); g.fill(); }
 }
 
@@ -4180,7 +4421,7 @@ class EgoWaffe {                      // Waffe und Hände eines Spielers, nur f�
     setz(this.basis, x, w.rueck, false); const M = this.basis, L = D.laden && p.laden > 0, mag = T.magazin.matrixWorld.copy(M), leerWurf = !stich && !D.laden && p.takt > D.takt * 0.35; T.koerper.matrixWorld.copy(M); T.koerper.visible = !leerWurf; T.handR.matrixWorld.multiplyMatrices(M, H.mR);
     // Nachladen: Magazin heraus, neues hinein, Verschluss durchziehen
     let mv = 0; if (L && this.id !== 'schrot') mv = lt < 0.5 ? glatt(0.14, 0.36, lt) : 1 - glatt(0.5, 0.68, lt); if (mv > 0) { _m1.makeTranslation(-0.03 * mv, -0.22 * mv, 0.05 * mv); mag.multiply(_m1); } T.magazin.visible = !(L && lt > 0.40 && lt < 0.5);
-    const schl = Math.max(w.rueck > 0.35 && D.typ === 'strahl' ? (w.rueck - 0.35) * 0.055 : 0, L && this.id !== 'granat' ? Math.sin(klemme((lt - 0.76) / 0.16, 0, 1) * Math.PI) * 0.045 : 0), pump = this.id === 'schrot' && p.takt > 0 && w.rueck < 0.5 ? Math.sin(klemme((0.82 - p.takt - 0.2) / 0.42, 0, 1) * Math.PI) * 0.085 : this.id === 'scharf' && p.takt > 0 && p.takt < 1.05 ? Math.sin(klemme((1.05 - p.takt) / 0.7, 0, 1) * Math.PI) * 0.06 : 0; const vs = T.verschluss.matrixWorld.copy(M); if (this.id === 'granat') { this.dr = naehere(this.dr || 0, (p.waffen.granat?.mag || 0) * Math.PI / 2, 14, dt); vs.multiply(_m1.makeTranslation(0, 0.05, 0)).multiply(_m1.makeRotationZ(this.dr)).multiply(_m1.makeTranslation(0, -0.05, 0)); } else if (this.id === 'gold') { const auf = L ? glatt(0.08, 0.2, lt) * (1 - glatt(0.76, 0.88, lt)) : 0; if (auf > 0) vs.multiply(_m1.makeTranslation(0, 0.026, -0.060)).multiply(_m1.makeRotationX(-0.75 * auf)).multiply(_m1.makeTranslation(0, -0.026, 0.060)); } else if (this.id === 'harpune') T.verschluss.visible = p.waffen.harpune?.mag > 0 || L && lt > 0.7; else vs.multiply(_m1.makeTranslation(0, 0, this.id === 'schrot' ? pump : schl + (this.id === 'scharf' ? pump : 0))); if (this.id !== 'harpune') T.verschluss.visible = true;
+    const schl = Math.max(w.rueck > 0.35 && D.typ === 'strahl' ? (w.rueck - 0.35) * 0.055 : 0, L && this.id !== 'granat' ? Math.sin(klemme((lt - 0.76) / 0.16, 0, 1) * Math.PI) * 0.045 : 0), pump = this.id === 'schrot' && p.takt > 0 && w.rueck < 0.5 ? Math.sin(klemme((0.82 - p.takt - 0.2) / 0.42, 0, 1) * Math.PI) * 0.085 : (this.id === 'scharf' || D.repetier) && p.takt > 0 && p.takt < D.takt - 0.3 ? Math.sin(klemme((D.takt - 0.3 - p.takt) / 0.7, 0, 1) * Math.PI) * 0.06 : 0; const vs = T.verschluss.matrixWorld.copy(M); if (this.id === 'granat') { this.dr = naehere(this.dr || 0, (p.waffen.granat?.mag || 0) * Math.PI / 2, 14, dt); vs.multiply(_m1.makeTranslation(0, 0.05, 0)).multiply(_m1.makeRotationZ(this.dr)).multiply(_m1.makeTranslation(0, -0.05, 0)); } else if (this.id === 'gold') { const auf = L ? glatt(0.08, 0.2, lt) * (1 - glatt(0.76, 0.88, lt)) : 0; if (auf > 0) vs.multiply(_m1.makeTranslation(0, 0.026, -0.060)).multiply(_m1.makeRotationX(-0.75 * auf)).multiply(_m1.makeTranslation(0, -0.026, 0.060)); } else if (this.id === 'harpune') T.verschluss.visible = p.waffen.harpune?.mag > 0 || L && lt > 0.7; else vs.multiply(_m1.makeTranslation(0, 0, this.id === 'schrot' ? pump : schl + (this.id === 'scharf' ? pump : 0))); if (this.id !== 'harpune') T.verschluss.visible = true;
     const hl = T.handL; hl.visible = true; if (this.dp) { this.basis2.copy(kam.matrixWorld); setz(this.basis2, -x, w.rueck2, true); for (const q of ['koerper2', 'magazin2', 'verschluss2']) { const o = T[q]; o.matrixWorld.copy(this.basis2); o.visible = true; } if (mv > 0) T.magazin2.matrixWorld.multiply(_m1.makeTranslation(0.03 * mv, -0.22 * mv, 0.05 * mv)); T.verschluss2.matrixWorld.multiply(_m1.makeTranslation(0, 0, Math.max(0, w.rueck2 - 0.35) * 0.055)); hl.matrixWorld.multiplyMatrices(this.basis2, _m1.makeScale(-1, 1, 1)); }
     else { for (const q of ['koerper2', 'magazin2', 'verschluss2']) T[q].visible = false; hl.matrixWorld.multiplyMatrices(M, H.mL); if (L) { const weg = this.id === 'schrot' ? Math.abs(Math.sin(lt * Math.PI * 4)) * lade : Math.max(mv, lade * 0.35); hl.matrixWorld.multiply(_m1.makeTranslation(this.id === 'schrot' ? 0.04 * weg : -0.04 * weg, -0.24 * weg, 0.16 * weg)); } if (pump && this.id === 'schrot') hl.matrixWorld.multiply(_m1.makeTranslation(0, 0, pump)); if (H.einhand) { hl.visible = false; } if (leerWurf) hl.visible = !H.einhand; }
     this.mv = _t2.set(...H.muendung).applyMatrix4(p.hand && this.dp ? this.basis2 : this.basis).toArray();
@@ -4404,7 +4645,7 @@ class Funkstille {
     const S = this.S, E = this.effekte, T = this.ton, UI = this.ui, sichtVon = nr => this.ansichten.findIndex(a => a.p.nr === nr), boden = p => { const t = S.welt.strahl(p[0], p[1] + 0.3, p[2], 0, -1, 0, 1, F_KOERPER); return t < 0 ? 'stein' : STOFFE[S.welt.stoff[S.welt.treffer.i]].art; }, F = p => ({ t: p.name, f: this.farbe(p) });
     for (const e of L) { const p = e.p >= 0 ? S.spieler[e.p] : null, v = p ? sichtVon(e.p) : -1, a = v >= 0 ? this.ansichten[v] : null, q = v >= 0 ? UI.sichten[v] : null, nah = p ? (a ? null : [p.pos[0], p.pos[1] + 1.2, p.pos[2]]) : e.pos;
       switch (e.t) {
-        case 'schuss': { const D = WAFFEN[e.waffe], f = this.figuren[e.p]; T.spiele('s_' + e.waffe, nah, { nah: e.waffe === 'leise' || e.waffe === 'messer' || e.waffe === 'dolch' ? 2 : 7, laut: a ? 0.75 : 1, hall: a ? 0.45 : 0.8 }); f.haltung.w.rueck = 1; let m, r; if (a && !a.tot) { const eg = a.ego; eg.kraft = D.rueckstoss; eg.schuss(e.hand, klemme(D.rueckstoss, 0.6, 3.4)); m = eg.mv ? eg.muendung(a.kam) : e.von; r = blick(a.yaw, a.pitch); a.stoss += D.rueckstoss; if (p.lokal) { const B = this.ein.blick[v]; B.pitch = Math.min(1.48, B.pitch + D.rueckstoss * 0.30 * GRAD * misch(1, 0.65, p.ziel)); B.yaw += (Math.random() - 0.5) * D.rueckstoss * 0.22 * GRAD; } } else { m = f.muendung(_t1, e.hand).toArray(); r = blick(p.yaw, p.pitch); }
+        case 'schuss': { const D = WAFFEN[e.waffe], f = this.figuren[e.p]; T.spiele('s_' + e.waffe, nah, { nah: e.waffe === 'leise' || e.waffe === 'messer' || e.waffe === 'dolch' ? 2 : 7, laut: a ? 0.75 : 1, hall: a ? 0.45 : 0.8 }); f.haltung.w.rueck = 1; let m, r; if (a && !a.tot) { const eg = a.ego; eg.kraft = D.rueckstoss; eg.schuss(e.hand, klemme(D.rueckstoss, 0.6, 3.4)); m = eg.mv ? eg.muendung(a.kam) : e.von; r = blick(a.yaw, a.pitch); a.stoss += D.rueckstoss; if (p.lokal) { const B = this.ein.blick[v]; B.pitch = Math.min(1.48, B.pitch + D.rueckstoss * 0.30 * REGELN.rueckstoss * GRAD * misch(1, 0.65, p.ziel)); B.yaw += (Math.random() - 0.5) * D.rueckstoss * 0.22 * REGELN.rueckstoss * GRAD; } } else { m = f.muendung(_t1, e.hand).toArray(); r = blick(p.yaw, p.pitch); }
           if (D.typ === 'strahl' || e.waffe === 'granat' || e.waffe === 'harpune') { E.muendung(m, r, e.waffe); const c = Math.cos(p.yaw), s = Math.sin(p.yaw); if (D.typ === 'strahl') { E.huelse([m[0] - r[0] * 0.3 + c * 0.05, m[1] - r[1] * 0.3 + 0.02, m[2] - r[2] * 0.3 - s * 0.05], [c, 0, -s], e.waffe); if (a) T.spiele('huelse', null, { laut: 0.35, nach: 0.35, hall: 0.4 }); for (const b of e.bahnen) if (e.waffe !== 'leise' || Math.random() < 0.3) E.spur(m, b, true, e.waffe === 'gold'); } } break; }
         case 'einschlag': E.einschlag(e.pos, e.achse, e.vz, e.art, e.waffe); T.spiele('e_' + e.art, e.pos, { laut: 0.45, nah: 3 }); break;
         case 'treffer': {

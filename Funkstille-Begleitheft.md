@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 3.2)
+# Funkstille: Begleitheft (Fassung 3.5)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -21,6 +21,58 @@
 | Pause | Esc | Esc | Start |
 
 Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Wespen führst du beidhändig, dann ohne Zielmodus.
+
+### Sechste Karte: Flughafen Windrose (Fassung 3.5)
+
+Ein verlassener Flughafen: links und hinten das Terminal mit zwei Etagen, davor das Vorfeld mit einem begehbaren Flugzeug. Die Karte ist 76 × 50 Meter groß wie der Tukanhafen, aber viel enger gebaut: viele kleine Räume, Türen, Ecken und Treppen statt weiter Blicke. Der Grundriss ist eigens für Funkstille entworfen und keiner fertigen Karte nachgebaut.
+
+- **Terminal unten:** Abflughalle mit Schaltern und Abflugtafel, Café, Passage, Kiosk, Dienstgang, Waschräume, Depot, Gepäckhalle, Kontrolle, Warteraum, Büro und Umkleide.
+- **Terminal oben:** Galerie über der Halle, Lounge, Technikraum, Verwaltung mit Stellwänden und Vorführraum, Abflugbereich und Leitstand. Drei Treppen führen hinauf.
+- **Vorfeld:** Das Flugzeug erreichst du über die Fluggastbrücke aus dem Obergeschoss oder über die Fluggasttreppe. Daneben der Frachtschuppen mit Galerie und ein Irrgarten aus Containern.
+- **Ausstattung:** 22 Waffenplätze, 16 Munitionskisten, 6 Westen, 22 Startplätze. Die Harpune liegt hinten in der Flugzeugkabine.
+
+**Die Verstecke.** In acht Verstecken liegt immer dasselbe und kommt nach einer Weile wieder. Bots kennen diese Orte nicht und kommen dort nicht hin, weil sie sich weder ducken noch springen. Im Gun Game bleiben die Verstecke leer.
+
+| Versteck | Was dort liegt | So kommst du hin |
+|---|---|---|
+| Tresorraum (Terminal unten, Westseite) | Kar98 und Weste | Geduckt (C) durch die niedrige Luke im Dienstgang. Oder oben in der Lounge über den gelben Rand der Bodenluke springen und dich fallen lassen. |
+| Frachtraum im Bauch des Flugzeugs | AK-47 und Weste | Auf den gelben Förderwagen springen (auf der Seite, die vom Terminal wegzeigt), die Stufen hoch, dann geduckt hinein. Aufstehen kannst du dort nicht. |
+| Beide Tragflächen | Scharfschützengewehr (hinten) und Munition (vorn) | In der Kabine geduckt durch die Notausstiege in der Mitte. Auf die hintere kommst du auch mit einem Sprung von der Fluggasttreppe. |
+| Vordach über der Terminalfront | Granatwerfer | Am Westende des Vorfelds von Kiste zu Kiste auf den blauen Container springen, von dort aufs Vordach. |
+| Containerstapel im Irrgarten | Munition | Über die Holzkisten neben den Containern nach oben springen. |
+
+Dazu gibt es einen Schleichweg: Über das Gepäckband kriechst du geduckt aus der Halle direkt in die Gepäckhalle.
+
+### Rückstoß verdoppelt (Fassung 3.4)
+
+Bei jedem Schuss zieht der Blick nach oben und zuckt leicht zur Seite. Beides ist jetzt doppelt so stark wie bis Fassung 3.3. Beim Zielen ist es weiterhin rund ein Drittel weniger. Die Streuung bei Dauerfeuer ist unverändert, Bots haben keinen Rückstoß.
+
+| Waffe | Zug nach oben je Schuss | bei Dauerfeuer je Sekunde |
+|---|---|---|
+| Wespe | 0,37° | etwa 4,8° |
+| Kormoran | 0,51° | etwa 4,8° |
+| AK-47 | 0,75° | etwa 7,5° |
+| Falter 7 | 0,72° | Einzelschuss |
+| Lerche 9 | 0,90° | Einzelschuss |
+| Golden Gun | 2,0° | Einzelschuss |
+| Kar98 | 2,6° | Einzelschuss |
+| Dachs 12 | 2,8° | Einzelschuss |
+| Reiher | 3,1° | Einzelschuss |
+
+Der Faktor steht oben in der Datei in `REGELN` unter `rueckstoss` (2 = jetzt, 1 = wie früher).
+
+### Neue Waffen und stärkere Kopftreffer (Fassung 3.3)
+
+| Waffe | Art | Schaden Körper / Kopf | Besonderheit |
+|---|---|---|---|
+| AK-47 | Sturmgewehr | 21 / 59 | Dauerfeuer mit 10 Schuss je Sekunde, 30 im Magazin. Stärker als das Kormoran, streut und schlägt aber mehr |
+| Kar98 | Karabiner | 68 / tödlich | Repetiergewehr ohne Zielfernrohr, 5 Schuss, ein Schuss alle 1,15 Sekunden. Zwei Körpertreffer oder ein Kopftreffer genügen |
+
+- **Wo:** im Waffenset „Gemischt“ auf jeder Karte, die AK-47 auch in „Automatik“, das Kar98 in „Distanz“. Beide stehen in „Eigene Auswahl“ und im Gun Game, das jetzt 14 Stufen hat.
+- **Wählen:** mit dem Mausrad oder den Schultertasten. Die Zifferntasten 1 bis 0 bleiben bei den bisherigen zehn Waffen.
+- **Kopftreffer** zählen bei allen Waffen 2,8-fach statt 2,0-fach, also 1,4-mal so viel wie bisher. Die Pistole macht am Kopf jetzt 50 statt 36 Schaden, das Kormoran 45 statt 32.
+- Auf den drei kleinen Karten liegt im Set „Gemischt“ dafür keine schallgedämpfte Pistole mehr, sie haben nur neun Waffenplätze.
+- Die Formen beider Waffen sind selbst gebaut, die Namen sind die echten Bezeichnungen, wie von dir gewünscht.
 
 ### Fünfte Karte: Tukanhafen
 
@@ -205,6 +257,25 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 
 ## 4. Testergebnisse
 
+**Mit Fassung 3.5 (Flughafen Windrose) gelaufen:** 14 neue Regelprüfungen zur Karte: Größe, 22 freie Startplätze, zusammenhängendes Wegenetz mit rund 3.800 Punkten auf beiden Etagen und in der Kabine, 36 Bot-Runden in allen Modi (alle beendet, niemand außerhalb der Karte, 7,4 Abschüsse je Minute, 18 % der Zeit im Obergeschoss, alle 40 Felder der Karte besucht). Zu den Verstecken: Keines liegt am Wegenetz der Bots, in den 36 Runden nahm kein Bot etwas daraus. Eine Suche mit der echten Körperbewegung (ducken, springen) fand zu allen acht einen Weg; Tresorraum und beide Tragflächen gehen allein mit Ducken, Frachtraum, Vordach und Containerstapel nur mit Sprung. Dazu ein Kollisionslauf (36 Minuten zufälliges Laufen und Springen bei 60, 20 und 10 Schritten je Sekunde: nie außerhalb, nie in einer Wand, nie fest). 16 Prüfungen im Browser: Kartenwahl mit sechs Karten in drei Fenstergrößen, Laden (17 s hier), Countdown, Musik, Frachtraum (von unten kein Zugriff, drinnen kein Aufstehen, Waffe wird genommen), ganze Runde, Konsole leer. 10 online mit zwei Fenstern auf dieser Karte.
+
+Die ganze übrige Reihe lief mit: Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game, Countdown, Waffen und Tukanhafen auf jetzt sechs Karten (231), Rückstoß (13), neue Waffen im Browser (7), Tukanhafen im Browser (12) und online (10), Countdown (21) und online (10), Mattner (6 und 4), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit (11), Ducken (19), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen sechs Karten, 8 Revanchen ohne wachsenden Speicher, Kartenwechsel. Alles bestanden, Konsole leer.
+
+**Danach noch geändert** (Trefferflächen des Flugzeugs genauer an die sichtbare Form gelegt, Randmauern werden immer gezeichnet): Dafür habe ich nur die Prüfungen wiederholt, die das betrifft: die 14 Regelprüfungen der Karte, den Kollisionslauf, die Grundregeln auf allen Karten (56), die 16 im Browser, die 10 online, eine ganze Runde mit Kartenwechsel und den Start per Doppelklick. Alles bestanden. Die übrige Reihe lief mit dem Stand davor.
+
+Beim Bauen gefunden und behoben: Bots blieben neben offenen Treppen hängen (163-mal in 36 Runden, eine Gun-Game-Runde wurde nicht fertig); die Treppen haben jetzt geschlossene Seiten, danach 17-mal. Fundstücke ließen sich durch eine Decke hindurch von unten aufheben (bis 2,3 m über den Füßen); die Grenze liegt jetzt bei 1,75 m, das gilt für alle Karten. Auf weißem Lack sahen die Rostflecken wie rote Spritzer aus; diese Flächen sind jetzt sauber.
+
+Aufwand Flughafen gegen Tukanhafen, je 90 Blickpunkte auf „Hoch“ (Mitte / 95 % darunter / höchster Wert): Dreiecke 158.000 / 260.000 / 286.000 gegen 295.000 / 496.000 / 635.000, Zeichenaufrufe 100 / 184 / 225 gegen 116 / 213 / 272. Bildzeit hier ohne Grafikkarte bei 960 × 540, je 24 Blickpunkte, Mittel und längstes Bild: volle Stufe 491 und 634 ms gegen 574 und 919 ms, Stufe 3 200 und 289 gegen 220 und 306 ms, niedrigste Stufe 107 und 139 gegen 125 und 208 ms. Die Zahlen des Tukanhafens stammen aus Fassung 3.2. Der Flughafen ist damit die leichtere der beiden großen Karten; über FPS auf deinem Rechner sagt das nichts.
+
+Ausblenden verdeckter Teile: an 60 zufälligen Standorten kein Bild mit sichtbarem Unterschied. Von 1.500 zufälligen Schusslinien endeten 32 vor der sichtbaren Fläche und 38 gingen durch Sichtbares. Unter den 38 sind viele Glasscheiben (Kugeln gehen mit Absicht hindurch); die übrigen Stellen, die ich nachgesehen habe, liegen an den Rundungen des Flugzeugs und an Kanten von Kisten und Fahrzeugen.
+
+**Mit Fassung 3.4 (Rückstoß) gelaufen:** 13 neue Prüfungen im Browser: Bei allen neun Schusswaffen zieht der Blick je Schuss genau doppelt so weit hoch wie vorher, beim Zielen 35 % weniger, die AK-47 kam in einer Sekunde Dauerfeuer auf 6,5°. Wiederholt: Trefferrückmeldung (17), neue Waffen im Browser (7), Countdown online (10), Bedienung (38), Start per Doppelklick. Alles bestanden, Konsole leer. Eine Prüfung der neuen Waffen schlug zuerst fehl: Sie zielte mit der AK-47 auf Kopfhöhe, und mit dem stärkeren Rückstoß stieg die Salve über den Kopf hinweg. Sie zielt jetzt auf die Brust. Nicht wiederholt, weil sich an Regeln, Karten und Bots nichts geändert hat: die Regelprüfungen, ganze Runden, Revanchen und die übrigen Online-Prüfungen aus Fassung 3.3. Ob sich der stärkere Rückstoß mit Maus und Gamepad gut anfühlt, kann nur ein Mensch beurteilen.
+
+**Mit Fassung 3.3 (AK-47, Kar98, Kopftreffer) gelaufen:** 20 neue Regelprüfungen (Schaden an Körper und Kopf, Feuerrate, Nachladen, Wegwerfen, Waffensets, alle fünf Karten, 45 Bot-Runden, drei Gun-Game-Runden über 14 Stufen bis zum Dolch); 7 im Browser (Anzeige, Schuss aus der Ich-Sicht, Klänge, Eigene Auswahl). Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game, Countdown und Tukanhafen (198), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Countdown (21 und 10), Mattner (6 und 4), Tukanhafen im Browser und online (12 und 10), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen fünf Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Zwei Prüfungen zum Gun Game rechneten noch mit 12 Stufen und schlugen deshalb zuerst fehl; ich habe die Prüfungen angepasst, am Spiel war nichts falsch. Nicht eigens geprüft: beide Waffen in einer Online-Runde und in der Hand jeder einzelnen Figur. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
+
+In den 45 Bot-Runden fielen 19 % der Abschüsse durch Kopftreffer. Anteile der Waffen: Pistole 19 %, AK-47 19 %, Wespe 16 %, Reiher 11 %, Kormoran 8 %, Kar98 8 %, Kröte 8 %, Dachs 6 %, Rest darunter. Die AK-47 ist damit die stärkste Fundwaffe; wenn sie dir zu stark ist, senke `schaden` in `WAFFEN` von 21 auf 19.
+
+
 **Mit Fassung 3.2 (Tukanhafen) gelaufen:** 10 neue Regelprüfungen zur Karte (Größe, freie Startplätze, zusammenhängendes Wegenetz mit 3.401 Punkten, 36 Bot-Runden in allen Modi, alle beendet, niemand außerhalb, Bots finden aus dem Wasser); 12 im Browser (Kartenwahl mit fünf Karten, Laden, Countdown, Waten, ganze Runde); 10 online mit zwei Fenstern auf dieser Karte. Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game und Countdown auf jetzt fünf Karten (186), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Countdown (21 und 10), Mattner (6 und 4), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen fünf Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Beim Testen gefunden und behoben: eine Lücke im Südrand am Wasser, durch die man die Karte verlassen konnte, und ein blockierter Zugang zum Steg. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
 
 Aufwand Tukanhafen gegen Dünenhof, je 90 Blickpunkte auf „Hoch“ (Mitte / 95 % darunter / höchster Wert): Dreiecke 295.000 / 496.000 / 635.000 gegen 308.000 / 456.000 / 502.000, Zeichenaufrufe 116 / 213 / 272 gegen 89 / 158 / 174. Bildzeit hier ohne Grafikkarte bei 960 × 540, je 24 Blickpunkte, Mittel und längstes Bild: volle Stufe 574 und 919 ms gegen 546 und 778 ms, Stufe 3 (Start von „Automatisch“) 220 und 306 gegen 242 und 331 ms, niedrigste Stufe 125 und 208 gegen 118 und 166 ms. Im Mittel liegt die neue Karte also gleichauf, an den weitesten Ausblicken (Wachturm, Dächer) bis zu einem Viertel darüber. Diese Werte sagen nichts über FPS auf einer echten Grafikkarte. Die Karte lädt hier in 14 Sekunden, rechne mit etwa der doppelten Ladezeit des Dünenhofs. Zwei neue Oberflächen brauchen rund 20 MB mehr Grafikspeicher.
@@ -334,7 +405,7 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 ## 5. Prüfliste für dich
 
 1. Einstellungen → Grafik → Anzeige für FPS einschalten.
-2. Je Karte (vor allem Tukanhafen und Dünenhof, die aufwendigsten) eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
+2. Je Karte (vor allem Tukanhafen, Flughafen und Dünenhof, die aufwendigsten) eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
 3. Denselben Test mit fester Stufe „Hoch“.
 4. Echtes Gamepad: Belegung, Vibration bei Treffern, Zielhilfe, Abziehen und Wiederverbinden.
 5. Zu zweit an einer Tastatur: Manche Tastaturen melden viele gleichzeitige Tasten nicht. Notfalls Tasten umlegen.
@@ -356,6 +427,7 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 - **Mr. MB, Mr. M und Mattner:** Aus nächster Nähe sieht man Übergänge an Handgelenken und Achseln.
 - **Mattner:** Die waagrechte Naht am Oberschenkel, wie von einer kurzen Hose über einer langen, und der verwaschene Aufdruck am Kragen stammen aus der Modelldatei.
 - **Tukanhafen:** Die schrägen Dächer sind Zierrat über einer flachen Decke, Kugeln gehen durch das Blech und bleiben erst in der Decke stecken. Felswände sind glatte Flächen mit Felsmuster. Der Schatten der Sonne ist auf der großen Karte etwas gröber gerastert als auf den kleinen.
+- **Flughafen Windrose:** Der runde Rumpf des Flugzeugs ist für Kugeln und Körper aus Kästen zusammengesetzt. An der Rundung können Einschüsse deshalb bis etwa 30 cm vor der sichtbaren Fläche sitzen. Der Frachtraum sitzt in einem eckigen Kasten unter dem Rumpf. Die Innenräume sind bewusst schlicht: Beton, Fliesen, Teppich, wenige Möbel.
 - **Mr. J und Mr. Kiff** sind einfacher geformt als die beiden anderen, weil es für sie nur Fotos gibt.
 - **Gesichter:** Aus der Nähe stilisiert, Mimik gibt es nicht.
 - **Letzte Reserve** ist mit 6 Leben oft nach 1,5 bis 3 Minuten vorbei. Mehr Leben stellst du in der Runde ein.
