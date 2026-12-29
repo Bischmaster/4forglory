@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 3.1)
+# Funkstille: Begleitheft (Fassung 3.2)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -21,6 +21,18 @@
 | Pause | Esc | Esc | Start |
 
 Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Wespen führst du beidhändig, dann ohne Zielmodus.
+
+### Fünfte Karte: Tukanhafen
+
+Ein verlassenes Fischerdorf in den Tropen, mit 76 × 50 Metern doppelt so groß wie der Dünenhof. Der Grundriss ist eigens für Funkstille entworfen und keiner fertigen Karte nachgebaut.
+
+- **Unten:** Eine Lehmstraße führt vom Westtor über den Dorfplatz mit Brunnen und Marktständen bis zum Kai. Daran liegen Taverne, Kapelle, Fischhalle, Scheune, Werkstatt, drei Hütten und ein Bananenfeld.
+- **Oben:** Balkon, Terrasse und Zimmer der Taverne, die Dächer von Fischhalle und Werkstatt, der Heuboden der Scheune und der Wachturm. Ein Steg verbindet Fischhalle und Heuboden über die Straße hinweg.
+- **Hafen:** Zwei Stege und ein Schwimmsteg. Das Wasser ist knietief, du kannst hindurchwaten und kommst über zwei Strandtreppen und die Tritte an den Stegen wieder heraus. Auch Bots finden hinaus.
+- **Ausstattung:** 20 Waffenplätze, 14 Munitionskisten, 6 Westen, 20 Startplätze, die Harpune liegt auf dem Schwimmsteg.
+- **Neu fürs Auge:** Wellblech mit Rostfahnen und geschichteter Fels als eigene Oberflächen, Satteldächer, Wimpelketten im Wind, Geländewagen, Boote, Pfützen auf dem Lehm, Möwen und Falter.
+- **Tempo:** Häuser und Felsen stehen so, dass nie das ganze Dorf im Bild ist. Je Bild fällt etwa so viel Arbeit an wie auf dem Dünenhof (Zahlen unter Testergebnisse).
+- **Mit vier Spielern** dauert es länger bis zur nächsten Begegnung: Bots kamen auf 8 Abschüsse je Minute, auf dem Dünenhof auf 10.
 
 ### Countdown vor jeder Runde
 
@@ -193,6 +205,13 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 
 ## 4. Testergebnisse
 
+**Mit Fassung 3.2 (Tukanhafen) gelaufen:** 10 neue Regelprüfungen zur Karte (Größe, freie Startplätze, zusammenhängendes Wegenetz mit 3.401 Punkten, 36 Bot-Runden in allen Modi, alle beendet, niemand außerhalb, Bots finden aus dem Wasser); 12 im Browser (Kartenwahl mit fünf Karten, Laden, Countdown, Waten, ganze Runde); 10 online mit zwei Fenstern auf dieser Karte. Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game und Countdown auf jetzt fünf Karten (186), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Countdown (21 und 10), Mattner (6 und 4), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen fünf Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Beim Testen gefunden und behoben: eine Lücke im Südrand am Wasser, durch die man die Karte verlassen konnte, und ein blockierter Zugang zum Steg. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
+
+Aufwand Tukanhafen gegen Dünenhof, je 90 Blickpunkte auf „Hoch“ (Mitte / 95 % darunter / höchster Wert): Dreiecke 295.000 / 496.000 / 635.000 gegen 308.000 / 456.000 / 502.000, Zeichenaufrufe 116 / 213 / 272 gegen 89 / 158 / 174. Bildzeit hier ohne Grafikkarte bei 960 × 540, je 24 Blickpunkte, Mittel und längstes Bild: volle Stufe 574 und 919 ms gegen 546 und 778 ms, Stufe 3 (Start von „Automatisch“) 220 und 306 gegen 242 und 331 ms, niedrigste Stufe 125 und 208 gegen 118 und 166 ms. Im Mittel liegt die neue Karte also gleichauf, an den weitesten Ausblicken (Wachturm, Dächer) bis zu einem Viertel darüber. Diese Werte sagen nichts über FPS auf einer echten Grafikkarte. Die Karte lädt hier in 14 Sekunden, rechne mit etwa der doppelten Ladezeit des Dünenhofs. Zwei neue Oberflächen brauchen rund 20 MB mehr Grafikspeicher.
+
+Von 1.500 zufälligen Schusslinien endeten 66 vor der sichtbaren Fläche (Dünenhof 11), fast alle an Wasseroberfläche, Palmenstämmen, Felsbrocken und Holzstapeln; die Brocken und Stapel habe ich danach enger gefasst, die Messung aber nicht wiederholt.
+
+
 **Mit Fassung 3.1 (Countdown, Größe von Mattner) gelaufen:** 9 neue Regelprüfungen zum Countdown samt 48 Bot-Runden auf allen Karten und in allen Modi; 21 im Browser (Dauer, Stillstand, Pause, Revanche, alle sechs Modi, geteilter Bildschirm, vier Fenstergrößen); 10 online mit zwei Fenstern auf einem Rechner, beide zählten auf höchstens 0,04 Sekunden gleich. Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun und Gun Game (165), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Mattner (6 und 4), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen vier Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Die älteren Prüfungen laufen ohne Countdown, die ganzen Runden und die neuen Prüfungen mit. Beim Testen gefunden und behoben: Der erste Schuss direkt bei „Los!“ ging verloren. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang (auch die neuen Zähltöne), echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
 
 **Mit Fassung 3.0 (Mattner) gelaufen:** 6 neue Prüfungen zu Auswahl, Schnellem Gefecht und einer Runde mit Mattner; 4 neue zur Wahl im Online-Warteraum mit zwei Fenstern; Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun und Gun Game (165), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen vier Karten mit zweimal Mattner. Alles bestanden. Dabei gefunden und behoben: Im Online-Warteraum standen zuerst nur vier Figuren zur Wahl. Die Bedienung lief vor dieser letzten Korrektur. Nicht fertig geworden (Zeitlimit): mehrere Revanchen hintereinander mit Speicherkontrolle und die Auswertung der Konsole nach den vier ganzen Runden. In den kürzeren Läufen mit Mattner war die Konsole leer. Nicht wiederholt: Bildzeit und die Browserprüfungen zu Medikit und Ducken. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
@@ -315,7 +334,7 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 ## 5. Prüfliste für dich
 
 1. Einstellungen → Grafik → Anzeige für FPS einschalten.
-2. Je Karte (vor allem Dünenhof, die aufwendigste) eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
+2. Je Karte (vor allem Tukanhafen und Dünenhof, die aufwendigsten) eine Minute mit 1, 2 und 4 Ansichten spielen. Bleibt die Bildzeit bei 16,7 ms? Welche Stufe zeigt „Automatisch“?
 3. Denselben Test mit fester Stufe „Hoch“.
 4. Echtes Gamepad: Belegung, Vibration bei Treffern, Zielhilfe, Abziehen und Wiederverbinden.
 5. Zu zweit an einer Tastatur: Manche Tastaturen melden viele gleichzeitige Tasten nicht. Notfalls Tasten umlegen.
@@ -336,6 +355,7 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 - **Vibration** ist nur mit einem nachgebildeten Gamepad geprüft. Manche Browser unterstützen sie nicht, dann passiert nichts.
 - **Mr. MB, Mr. M und Mattner:** Aus nächster Nähe sieht man Übergänge an Handgelenken und Achseln.
 - **Mattner:** Die waagrechte Naht am Oberschenkel, wie von einer kurzen Hose über einer langen, und der verwaschene Aufdruck am Kragen stammen aus der Modelldatei.
+- **Tukanhafen:** Die schrägen Dächer sind Zierrat über einer flachen Decke, Kugeln gehen durch das Blech und bleiben erst in der Decke stecken. Felswände sind glatte Flächen mit Felsmuster. Der Schatten der Sonne ist auf der großen Karte etwas gröber gerastert als auf den kleinen.
 - **Mr. J und Mr. Kiff** sind einfacher geformt als die beiden anderen, weil es für sie nur Fotos gibt.
 - **Gesichter:** Aus der Nähe stilisiert, Mimik gibt es nicht.
 - **Letzte Reserve** ist mit 6 Leben oft nach 1,5 bis 3 Minuten vorbei. Mehr Leben stellst du in der Runde ein.
