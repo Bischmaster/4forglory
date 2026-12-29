@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 3.0)
+# Funkstille: Begleitheft (Fassung 3.1)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -21,6 +21,10 @@
 | Pause | Esc | Esc | Start |
 
 Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Wespen führst du beidhändig, dann ohne Zielmodus.
+
+### Countdown vor jeder Runde
+
+Vor jeder Runde und jeder Revanche läuft ein Countdown von 5 Sekunden, darüber stehen groß der Spielmodus und das Ziel. Solange kannst du dich umsehen, aber niemand kann laufen oder schießen, auch die Bots nicht. Rundenzeit, Startschutz und Fundstücke warten ebenfalls. Bei „Los!“ geht es für alle gleichzeitig los. Bei geteiltem Bildschirm erscheint die Anzeige einmal groß in der Mitte. Online zählt der Gastgeber für alle, Pause hält den Countdown nur ohne Online-Runde an. Die Dauer steht oben in der Datei in `REGELN` unter `vorlauf`.
 
 ### Grafik seit Fassung 2.3
 
@@ -156,11 +160,11 @@ Alle brauchen **dieselbe Datei** `Funkstille.html`. Schick sie deinen Mitspieler
 | Mr. M | aus deinem Modell `Körper_Mr._M_new`: Unterhemd, helle Hose mit Gürtel, Uhr, Halbschuhe. Farben und feine Struktur stammen aus der Datei |
 | Mr. J | kleiner als die anderen, gelbe Radmütze, kurzer dunkler Vollbart, blaues Radtrikot |
 | Mr. Kiff | rundes, glatt rasiertes Gesicht, graublaue Augen, bunte Weste, Strickmütze, Sonnenbrille auf der Stirn, Jeans |
-| Mattner | aus deinem Modell `Mattner.glb`: Brille, kurzer Bart, weißes Hemd, blaue Hose mit Gürtel, helle Turnschuhe |
+| Mattner | aus deinem Modell `Mattner.glb`: Brille, kurzer Bart, weißes Hemd, blaue Hose mit Gürtel, helle Turnschuhe. Im Spiel 1,74 m groß, genau zwischen Mr. J (1,62 m) und Mr. M (1,86 m) |
 
 Es spielen weiterhin höchstens vier gleichzeitig, wähle also unter „Runde aufbauen“ oder im Online-Warteraum aus fünf. „Schnelles Gefecht“ lost deine drei Gegner jedes Mal neu aus den übrigen Figuren aus.
 
-Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecken nicht im Spiel. Die Armbinde zeigt die Spielerfarbe. Die Trefferfläche ist bei allen gleich, auch bei Mr. J.
+Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecken nicht im Spiel. Die Armbinde zeigt die Spielerfarbe. Die Trefferfläche ist bei allen gleich, auch bei Mr. J und Mattner.
 
 **In `Funkstille.html` stecken 3D-Modelle echter Personen.** Gib die Datei nur an Leute weiter, bei denen das in Ordnung ist.
 
@@ -188,6 +192,8 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 - Die Armbinde in Spielerfarbe tragen nur die fünf eingebauten Figuren.
 
 ## 4. Testergebnisse
+
+**Mit Fassung 3.1 (Countdown, Größe von Mattner) gelaufen:** 9 neue Regelprüfungen zum Countdown samt 48 Bot-Runden auf allen Karten und in allen Modi; 21 im Browser (Dauer, Stillstand, Pause, Revanche, alle sechs Modi, geteilter Bildschirm, vier Fenstergrößen); 10 online mit zwei Fenstern auf einem Rechner, beide zählten auf höchstens 0,04 Sekunden gleich. Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun und Gun Game (165), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Mattner (6 und 4), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen vier Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Die älteren Prüfungen laufen ohne Countdown, die ganzen Runden und die neuen Prüfungen mit. Beim Testen gefunden und behoben: Der erste Schuss direkt bei „Los!“ ging verloren. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang (auch die neuen Zähltöne), echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
 
 **Mit Fassung 3.0 (Mattner) gelaufen:** 6 neue Prüfungen zu Auswahl, Schnellem Gefecht und einer Runde mit Mattner; 4 neue zur Wahl im Online-Warteraum mit zwei Fenstern; Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun und Gun Game (165), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen vier Karten mit zweimal Mattner. Alles bestanden. Dabei gefunden und behoben: Im Online-Warteraum standen zuerst nur vier Figuren zur Wahl. Die Bedienung lief vor dieser letzten Korrektur. Nicht fertig geworden (Zeitlimit): mehrere Revanchen hintereinander mit Speicherkontrolle und die Auswertung der Konsole nach den vier ganzen Runden. In den kürzeren Läufen mit Mattner war die Konsole leer. Nicht wiederholt: Bildzeit und die Browserprüfungen zu Medikit und Ducken. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
 
@@ -314,7 +320,7 @@ Mit Fassung 2.2 kurz nachgemessen (je 30 Sekunden, gleiche Umgebung): Gezeitenwe
 4. Echtes Gamepad: Belegung, Vibration bei Treffern, Zielhilfe, Abziehen und Wiederverbinden.
 5. Zu zweit an einer Tastatur: Manche Tastaturen melden viele gleichzeitige Tasten nicht. Notfalls Tasten umlegen.
 6. Mausgefühl, Rückstoß und Botstärke. Die Werte stehen oben in der Datei in `WAFFEN` und `BOTSTUFEN`.
-7. Ton anhören: Lautstärken, Richtung im Einzelspiel, Musik je Karte. Sind die Treffertöne kräftig genug, stört der Herzschlag?
+7. Ton anhören: Lautstärken, Richtung im Einzelspiel, Musik je Karte. Sind die Treffertöne kräftig genug, stört der Herzschlag? Passen die Töne im Countdown?
 8. Firefox, Safari und Edge.
 9. **Online mit jemandem aus einem anderen Haushalt.** Klappt der Beitritt? Einstellungen → Grafik → Anzeige für FPS zeigt auch die Laufzeit. Fühlen sich Treffer richtig an?
 10. Ein eigenes GLB mit deinen Clipnamen laden.
