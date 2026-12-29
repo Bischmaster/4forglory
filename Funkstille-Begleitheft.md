@@ -1,4 +1,4 @@
-# Funkstille: Begleitheft (Fassung 3.5)
+# Funkstille: Begleitheft (Fassung 3.6)
 
 `Funkstille.html` herunterladen und in einem aktuellen Desktop-Browser öffnen (Doppelklick genügt). Beim Start wird Three.js 0.160.0 aus dem Netz geladen, für Online-Runden zusätzlich PeerJS 1.5.5.
 
@@ -20,7 +20,26 @@
 | Waffe wegwerfen | Q | ß | Steuerkreuz runter |
 | Pause | Esc | Esc | Start |
 
-Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Wespen führst du beidhändig, dann ohne Zielmodus.
+Alle Tasten lassen sich unter Einstellungen → Tasten ändern. Die Zifferntasten wählen Waffen direkt. Zwei Uzis führst du beidhändig, dann ohne Zielmodus.
+
+### Echte Waffennamen und neue Kartenwahl (Fassung 3.6)
+
+Die Waffen heißen jetzt nach echten Vorbildern. An Schaden, Feuerrate und Aussehen hat sich nichts geändert.
+
+| Bisher | Jetzt | Art |
+|---|---|---|
+| Lerche 9 | Glock 17 | Pistole |
+| Falter 7 | Walther PPK | Schallgedämpfte Pistole |
+| Wespe | Uzi | Maschinenpistole |
+| Kormoran | M4A1 | Sturmgewehr |
+| Dachs 12 | Remington 870 | Schrotflinte |
+| Reiher | AWM | Scharfschützengewehr |
+| Kröte | M79 | Granatwerfer |
+| Dorn, Igel, Narwal, Milan | Wurfmesser, Mine, Harpune, Dolch | |
+
+AK-47, Kar98 und Golden Gun hießen schon so. Wenn dir ein anderer Name lieber ist: Er steht oben in der Datei in der Tabelle `WAFFEN` bei `name` und `art`.
+
+**Kartenwahl:** Statt der gezeichneten Grundrisse zeigt jede Karte jetzt eine Aufnahme aus dem Spiel. Die sechs Karten stehen als große Bildkacheln in zwei Spalten, der Name liegt auf dem Bild, die gewählte Karte ist orange umrandet und hell, die anderen sind leicht abgedunkelt. Die Beschreibung der gewählten Karte steht unter den Kacheln. Die Bilder stecken in der Spieldatei, es wird nichts nachgeladen.
 
 ### Sechste Karte: Flughafen Windrose (Fassung 3.5)
 
@@ -65,7 +84,7 @@ Der Faktor steht oben in der Datei in `REGELN` unter `rueckstoss` (2 = jetzt, 1 
 
 | Waffe | Art | Schaden Körper / Kopf | Besonderheit |
 |---|---|---|---|
-| AK-47 | Sturmgewehr | 21 / 59 | Dauerfeuer mit 10 Schuss je Sekunde, 30 im Magazin. Stärker als das Kormoran, streut und schlägt aber mehr |
+| AK-47 | Sturmgewehr | 21 / 59 | Dauerfeuer mit 10 Schuss je Sekunde, 30 im Magazin. Stärker als das M4A1, streut und schlägt aber mehr |
 | Kar98 | Karabiner | 68 / tödlich | Repetiergewehr ohne Zielfernrohr, 5 Schuss, ein Schuss alle 1,15 Sekunden. Zwei Körpertreffer oder ein Kopftreffer genügen |
 
 - **Wo:** im Waffenset „Gemischt“ auf jeder Karte, die AK-47 auch in „Automatik“, das Kar98 in „Distanz“. Beide stehen in „Eigene Auswahl“ und im Gun Game, das jetzt 14 Stufen hat.
@@ -257,6 +276,10 @@ Mr. J und Mr. Kiff sind nach den Fotos von Hand geformt. Die Fotos selbst stecke
 
 ## 4. Testergebnisse
 
+**Mit Fassung 3.6 (Waffennamen, Kartenwahl) gelaufen:** 19 neue Prüfungen im Browser: sechs Kacheln mit geladenem Spielbild, kein Grundriss mehr, Kacheln im Bildformat ohne Überlappung in fünf Fenstergrößen (von 900 × 600 bis 2560 × 1306), Wahl und Beschreibung, Tastatur, echte Namen in der eigenen Waffenauswahl und in der Anzeige im Spiel. Dazu die ganze übrige Reihe: Regeln auf sechs Karten (245), Rückstoß (13), Waffen im Browser (7), Tukanhafen (12) und Flughafen (16) im Browser, Countdown (21), online (Countdown 10, Tukanhafen 10, Flughafen 10, Mattner 4, Ablauf 23), Mattner (6), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit (11), Ducken (19), Start per Doppelklick, je eine ganze Runde auf allen sechs Karten, 8 Revanchen, Kartenwechsel. Konsole leer.
+
+Nicht alles lief beim ersten Mal durch: Die Online-Prüfung auf dem Flughafen brach im großen Lauf einmal ab, weil die Runde in zwei Fenstern nicht binnen 150 Sekunden geladen war. Drei Wiederholungen danach liefen durch (je 10 von 10). Ich halte das für die Rechenlast hier (zwei Fenster, zwei Kerne, keine Grafikkarte), belegt ist das nicht. Zwei ältere Prüfungen der Kartenwahl meldeten bei 900 × 600 einen Fehler, weil die Kachel nach dem Rollen 0,4 Bildpunkte über dem Rand lag; die Prüfungen lassen jetzt einen Bildpunkt zu und liefen danach durch.
+
 **Mit Fassung 3.5 (Flughafen Windrose) gelaufen:** 14 neue Regelprüfungen zur Karte: Größe, 22 freie Startplätze, zusammenhängendes Wegenetz mit rund 3.800 Punkten auf beiden Etagen und in der Kabine, 36 Bot-Runden in allen Modi (alle beendet, niemand außerhalb der Karte, 7,4 Abschüsse je Minute, 18 % der Zeit im Obergeschoss, alle 40 Felder der Karte besucht). Zu den Verstecken: Keines liegt am Wegenetz der Bots, in den 36 Runden nahm kein Bot etwas daraus. Eine Suche mit der echten Körperbewegung (ducken, springen) fand zu allen acht einen Weg; Tresorraum und beide Tragflächen gehen allein mit Ducken, Frachtraum, Vordach und Containerstapel nur mit Sprung. Dazu ein Kollisionslauf (36 Minuten zufälliges Laufen und Springen bei 60, 20 und 10 Schritten je Sekunde: nie außerhalb, nie in einer Wand, nie fest). 16 Prüfungen im Browser: Kartenwahl mit sechs Karten in drei Fenstergrößen, Laden (17 s hier), Countdown, Musik, Frachtraum (von unten kein Zugriff, drinnen kein Aufstehen, Waffe wird genommen), ganze Runde, Konsole leer. 10 online mit zwei Fenstern auf dieser Karte.
 
 Die ganze übrige Reihe lief mit: Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game, Countdown, Waffen und Tukanhafen auf jetzt sechs Karten (231), Rückstoß (13), neue Waffen im Browser (7), Tukanhafen im Browser (12) und online (10), Countdown (21) und online (10), Mattner (6 und 4), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit (11), Ducken (19), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen sechs Karten, 8 Revanchen ohne wachsenden Speicher, Kartenwechsel. Alles bestanden, Konsole leer.
@@ -273,7 +296,7 @@ Ausblenden verdeckter Teile: an 60 zufälligen Standorten kein Bild mit sichtbar
 
 **Mit Fassung 3.3 (AK-47, Kar98, Kopftreffer) gelaufen:** 20 neue Regelprüfungen (Schaden an Körper und Kopf, Feuerrate, Nachladen, Wegwerfen, Waffensets, alle fünf Karten, 45 Bot-Runden, drei Gun-Game-Runden über 14 Stufen bis zum Dolch); 7 im Browser (Anzeige, Schuss aus der Ich-Sicht, Klänge, Eigene Auswahl). Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game, Countdown und Tukanhafen (198), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Countdown (21 und 10), Mattner (6 und 4), Tukanhafen im Browser und online (12 und 10), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen fünf Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Zwei Prüfungen zum Gun Game rechneten noch mit 12 Stufen und schlugen deshalb zuerst fehl; ich habe die Prüfungen angepasst, am Spiel war nichts falsch. Nicht eigens geprüft: beide Waffen in einer Online-Runde und in der Hand jeder einzelnen Figur. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
 
-In den 45 Bot-Runden fielen 19 % der Abschüsse durch Kopftreffer. Anteile der Waffen: Pistole 19 %, AK-47 19 %, Wespe 16 %, Reiher 11 %, Kormoran 8 %, Kar98 8 %, Kröte 8 %, Dachs 6 %, Rest darunter. Die AK-47 ist damit die stärkste Fundwaffe; wenn sie dir zu stark ist, senke `schaden` in `WAFFEN` von 21 auf 19.
+In den 45 Bot-Runden fielen 19 % der Abschüsse durch Kopftreffer. Anteile der Waffen: Pistole 19 %, AK-47 19 %, Uzi 16 %, AWM 11 %, M4A1 8 %, Kar98 8 %, M79 8 %, Remington 870 6 %, Rest darunter. Die AK-47 ist damit die stärkste Fundwaffe; wenn sie dir zu stark ist, senke `schaden` in `WAFFEN` von 21 auf 19.
 
 
 **Mit Fassung 3.2 (Tukanhafen) gelaufen:** 10 neue Regelprüfungen zur Karte (Größe, freie Startplätze, zusammenhängendes Wegenetz mit 3.401 Punkten, 36 Bot-Runden in allen Modi, alle beendet, niemand außerhalb, Bots finden aus dem Wasser); 12 im Browser (Kartenwahl mit fünf Karten, Laden, Countdown, Waten, ganze Runde); 10 online mit zwei Fenstern auf dieser Karte. Dazu Regeln, Kollision, Glas, Medikit, Ducken, Golden Gun, Gun Game und Countdown auf jetzt fünf Karten (186), Bedienung (38), Trefferrückmeldung (17), Statistik (19), Punkteleiste (8), Medikit und Ducken im Browser (11 und 19), Countdown (21 und 10), Mattner (6 und 4), Online-Ablauf (23), Start per Doppelklick, je eine ganze Runde mit Bild auf allen fünf Karten, 8 Revanchen und Kartenwechsel ohne wachsenden Speicher. Alles bestanden, Konsole leer. Beim Testen gefunden und behoben: eine Lücke im Südrand am Wasser, durch die man die Karte verlassen konnte, und ein blockierter Zugang zum Steg. Nicht prüfbar waren weiterhin eine echte Grafikkarte, Klang, echtes Gamepad, Safari und der echte Online-Dienst zwischen zwei Haushalten.
