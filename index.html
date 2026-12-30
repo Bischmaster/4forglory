@@ -912,7 +912,7 @@ function baueDuenenhof() {
   const OCKER = [0.92, 0.74, 0.52], HELL = [1.02, 0.95, 0.84], ROT = [0.88, 0.58, 0.42], STEIN = [0.86, 0.80, 0.70], SAND = [0.82, 0.77, 0.70], H = [1, 0.92, 0.8];
   const TUERKIS = [0.24, 0.56, 0.56], BLAU = [0.24, 0.4, 0.62], GRUEN = [0.36, 0.5, 0.34], WEINROT = [0.62, 0.2, 0.16], GELB = [0.92, 0.68, 0.24];
   K.stimmung = { sonne: [0.46, 0.8, 0.42], sonnenfarbe: [1.0, 0.92, 0.78], sonnenstaerke: 11.5, himmel: [0.20, 0.42, 0.80], horizont: [0.84, 0.80, 0.72], boden: [0.40, 0.31, 0.21],
-    himmelstaerke: 1.0, umgebung: 0.92, nebel: [0.80, 0.72, 0.58], nebeldichte: 0.0042, dunst: 0.035, hitze: 1, wind: 2, nass: 0, belichtung: 0.64, meer: false, duene: true, saettigung: 1.05, ton: [1.02, 1.0, 0.97], tief: [0.95, 1.0, 1.06], hoch: [1.04, 1.01, 0.95] };
+    himmelstaerke: 1.0, umgebung: 0.92, nebel: [0.80, 0.72, 0.58], nebeldichte: 0.0042, dunst: 0.035, hitze: 0 /* 1 = Hitzeflimmern in der Ferne */, wind: 2, nass: 0, belichtung: 0.64, meer: false, duene: true, saettigung: 1.05, ton: [1.02, 1.0, 0.97], tief: [0.95, 1.0, 1.06], hoch: [1.04, 1.01, 0.95] };
   K.grenze = [-31, -2, -23, 31, 17, 23]; K.innen = [-26, 0, -18, 26, 10, 18];
   const Y = 3.6, Y0 = 3.3, dach = f => f.map(v => v * 0.74);          // Dächer liegen in der vollen Sonne, deshalb dunkler
 
